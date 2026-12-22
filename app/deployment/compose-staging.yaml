@@ -1,0 +1,24 @@
+# Private smoke test only. No published ports or live provider credentials.
+name: relaydesk-staging
+services:
+  relaydesk:
+    ports: !reset []
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev
+    environment: !override
+      HOST: 127.0.0.1
+      PORT: "4173"
+      DATA_DIR: /app/data
+      AUTO_BACKUP: "true"
+      ALLOW_DEMO: "false"
+      ALLOW_SIGNUPS: "false"
+      LOCAL_KEY_SETUP: "false"
+      LEAD_RESEARCH: "false"
+      BACKUP_MIN_FREE_MIB: "2048"
+    volumes: !override
+      - relay-data:/app/data
+    network_mode: none

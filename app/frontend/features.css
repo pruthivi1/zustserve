@@ -1,0 +1,316 @@
+.calendar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr);
+  gap: 20px;
+}
+.calendar-grid > .event {
+  max-height: 75vh;
+  overflow: auto;
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.month > b {
+  text-align: center;
+  padding: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.month .cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-items: start;
+  gap: 6px;
+  min-height: 78px;
+  justify-content: flex-start;
+  background: #fafbfe;
+  border: 1px solid transparent;
+  padding: 7px;
+}
+.month .cell.faint {
+  color: #a6acbf;
+  background: #fff;
+}
+.month .cell:hover,
+.month .picked {
+  background: #efedff;
+  border-color: #b5aff7;
+}
+.month .today strong {
+  background: var(--v);
+  color: white;
+  border-radius: 50%;
+}
+.month strong {
+  font-weight: 600;
+  width: 24px;
+  line-height: 24px;
+}
+.month span {
+  color: #167460;
+  background: #ddf7eb;
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 2px 4px;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.month i {
+  font-style: normal;
+}
+.event {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.event small {
+  display: block;
+}
+.event button {
+  text-align: left;
+}
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+progress {
+  width: 78px;
+  height: 9px;
+  accent-color: var(--v);
+}
+.pair,
+.extras,
+.settingsTop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.settingsTop section:first-child:last-child {
+  grid-column: 1/-1;
+}
+.pair label {
+  margin: 0;
+}
+.extras section p,
+.settingsTop section p {
+  font-size: 13px;
+}
+.code-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.code-row label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.code-row button,
+.auth .code-row button {
+  width: auto;
+  white-space: nowrap;
+  margin: 0;
+}
+.notice {
+  font-size: 13px;
+}
+.space {
+  margin-top: 15px;
+}
+.syncbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  background: #e6f6f2;
+  color: #196254;
+  border-radius: 10px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.syncbar.hold {
+  background: #fff3d7;
+  color: #90581a;
+}
+.booking-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: linear-gradient(140deg, #f0eeff, #e7f5f0);
+}
+.book-card {
+  padding: 36px;
+  width: min(100%, 495px);
+}
+.book-card .brand {
+  margin: 0 0 24px;
+  padding: 0;
+}
+.book-card h1 {
+  overflow-wrap: anywhere;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px;
+  cursor: pointer;
+}
+.slot:has(:checked) {
+  border-color: var(--v);
+  background: #f0eeff;
+}
+.slot input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--v);
+}
+.book-card button {
+  width: 100%;
+  justify-content: center;
+}
+.org {
+  flex-shrink: 0;
+}
+aside {
+  overflow-y: auto;
+}
+aside small {
+  margin-top: 11px;
+}
+aside a {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.auth .link {
+  padding: 7px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1200px) {
+  .calendar-grid {
+    grid-template-columns: 1fr;
+  }
+  .month .cell {
+    min-height: 66px;
+  }
+}
+@media (max-width: 930px) {
+  .extras,
+  .settingsTop {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .month i {
+    display: none;
+  }
+  .month .cell {
+    align-items: center;
+    padding: 5px;
+  }
+}
+@media (max-width: 600px) {
+  .calendar-grid {
+    gap: 0;
+  }
+  .month {
+    gap: 2px;
+  }
+  .month .cell {
+    padding: 2px;
+    min-height: 58px;
+  }
+  .month > b {
+    font-size: 10px;
+    padding: 4px 0;
+  }
+  .calendar-grid .title {
+    gap: 5px;
+  }
+  .book-card {
+    padding: 20px;
+  }
+  .booking-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .book-card h1 {
+    font-size: 23px;
+  }
+  .syncbar {
+    flex-wrap: wrap;
+  }
+  .pair {
+    gap: 8px;
+  }
+  .extras {
+    min-width: 0;
+  }
+  .extras label {
+    overflow-wrap: anywhere;
+  }
+  input[type='time'] {
+    min-width: 0;
+  }
+  .scroll table {
+    font-size: 13px;
+  }
+  .scroll tr[data-do='detail']:has(progress) td:nth-child(3):after {
+    content: ' replies';
+  }
+  .scroll tr[data-do='detail']:has(progress) td:nth-child(4):after {
+    content: ' interested';
+  }
+  .scroll tr[data-do='detail']:has(progress) td:nth-child(5):after {
+    content: '';
+  }
+}
+.checkrow {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.checkrow p {
+  font-size: 13px;
+}
+.keyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.keyProvider {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 11px;
+  background: #fafbff;
+}
+.keyProvider p {
+  font-size: 13px;
+  margin: 0;
+}
+.keyProvider .actions {
+  margin-top: auto;
+}
+@media (max-width: 840px) {
+  .keyGrid {
+    grid-template-columns: 1fr;
+  }
+}

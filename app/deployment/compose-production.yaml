@@ -1,0 +1,43 @@
+# Use with compose.yaml and a dedicated production environment file.
+name: relaydesk-production
+services:
+  relaydesk:
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:mode=1777,nosuid,nodev
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      NODE_ENV: production
+      CLIENT_PILOT: "true"
+      AUTO_BACKUP: "true"
+      ALLOW_SIGNUPS: "false"
+      ALLOW_DEMO: "false"
+      LOCAL_KEY_SETUP: "false"
+      LEAD_RESEARCH: "false"
+      VERIFY_SIGNUPS: "true"
+      ORIGIN: ${ORIGIN:?Set the public HTTPS origin}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set the exact proxy peer IP}
+      AUTH_FROM: ${AUTH_FROM:?Set the verified sender address}
+      AUTH_MAIL_PROVIDER: ${AUTH_MAIL_PROVIDER:-resend}
+      AUTH_MAIL_KEY: ${AUTH_MAIL_KEY:-}
+      AUTH_SMTP_HOST: ${AUTH_SMTP_HOST:-}
+      AUTH_SMTP_PORT: ${AUTH_SMTP_PORT:-587}
+      AUTH_SMTP_USER: ${AUTH_SMTP_USER:-}
+      AUTH_SMTP_PASS: ${AUTH_SMTP_PASS:-}
+      BACKUP_MIN_FREE_MIB: ${BACKUP_MIN_FREE_MIB:-2048}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:?Set an agreed retention period}
+      BACKUP_COPY_DIR: /app/backup-copy
+    volumes:
+      - type: bind
+        source: ${BACKUP_COPY_HOST_DIR:?Set the independent backup mount}
+        target: /app/backup-copy
+        bind:
+          create_host_path: false
+    healthcheck:
+      start_period: 2m

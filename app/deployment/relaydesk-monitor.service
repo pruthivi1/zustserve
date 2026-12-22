@@ -1,0 +1,19 @@
+[Unit]
+Description=Check Relaydesk readiness from an independent host
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=relaydesk-monitor
+StateDirectoryMode=0700
+Environment=RELAYDESK_MONITOR_STATE_DIR=/var/lib/relaydesk-monitor
+EnvironmentFile=/etc/relaydesk-monitor.env
+ExecStart=/usr/bin/node /opt/relaydesk-monitor/check-readiness.mjs
+TimeoutStartSec=30
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077

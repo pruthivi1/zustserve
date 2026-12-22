@@ -1,0 +1,40 @@
+.briefItem{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e7e8ef;padding:14px 0;overflow-wrap:anywhere}
+.briefItem>div{min-width:0}
+.briefItem small{display:block;margin:5px 0}
+.briefItem .actions{margin:0;flex-shrink:0}
+.brief>small{display:block;margin:0 0 14px}
+.briefSource{background:#f5f5fc;border-radius:12px;padding:14px;margin-bottom:14px;overflow-wrap:anywhere}
+@media(max-width:680px){.briefItem{align-items:flex-start;flex-direction:column}.briefItem .actions{max-width:100%}}
+.assistPanel{margin:16px 0;padding:18px;background:#f5f6fc;border:1px solid #e4e6f1;border-radius:14px;overflow-wrap:anywhere}
+.assistPanel .row,.assistPanel .actions{display:flex;flex-wrap:wrap;gap:8px}
+.assistPanel p{margin:7px 0 13px}
+.assistPanel h3{margin:6px 0}
+.assistPanel .briefItem{padding:11px 0}
+.assistDraft{white-space:pre-wrap;padding:14px;background:white;border-left:3px solid #6653cb;border-radius:6px;margin:12px 0}
+.clientGuide{margin-bottom:18px;overflow-wrap:anywhere}
+.clientGuide progress{accent-color:#6755dc;width:100%;height:6px;margin:12px 0}
+.clientGuide .row,.clientGuide .actions{display:flex;flex-wrap:wrap;gap:10px}
+.clientGuide .actions{margin-top:14px}
+.pilotChecks{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.pilotChecks div{background:#f5f5fc;padding:13px;border-radius:10px}
+.pilotChecks small{display:block;margin-bottom:5px}
+.market{overflow-wrap:anywhere;margin-bottom:16px}
+.market details{padding:12px 0;border-top:1px solid #e7e8ef}
+.market summary,.jobs summary{cursor:pointer;font-weight:600}
+.market .row{flex-wrap:wrap}
+.advice:not(:empty){padding:12px;background:#f5f5fc;border-radius:10px;overflow-wrap:anywhere}
+.jobReorder,.jobAdvice{margin-bottom:16px}
+.jobStats,.jobRow{display:grid;gap:16px;align-items:center;overflow-wrap:anywhere}
+.jobStats{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.jobStats>div{padding:16px;border-radius:12px;background:#f5f5fc}
+.jobStats strong{font-size:clamp(16px,1.6vw,23px);display:block;margin-top:6px}
+.jobStats>div:first-child{background:#fff4eb}
+.jobStats>div:first-child strong,.jobRow .late{color:#ac4414}
+.jobStats>div:last-child{background:#eaf8f2;color:#126853}
+.jobRow{grid-template-columns:1fr 1.65fr 1.7fr 1.2fr 1fr;padding:18px 0;border-bottom:1px solid #e7e8ef}
+.jobRow small{display:block;margin:5px 0}
+.jobs .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.jobCheck{display:flex;align-items:center;gap:8px;padding:10px;background:#f6f6fc}
+.jobCheck input[type=checkbox]{width:17px;height:17px;flex:none;margin:0}
+dialog details{overflow-wrap:anywhere;margin-top:14px}
+@media(max-width:1000px){.jobStats,.jobRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jobRow .actions{grid-column:1/-1}}

@@ -1,0 +1,8 @@
+# Mount an already-provisioned, access-controlled off-host filesystem.
+# Set BACKUP_COPY_HOST_DIR to its absolute mount path before starting Compose.
+services:
+  relaydesk:
+    environment:
+      BACKUP_COPY_DIR: /app/backup-copy
+    volumes:
+      - ${BACKUP_COPY_HOST_DIR:?Set BACKUP_COPY_HOST_DIR}:/app/backup-copy

@@ -1,0 +1,73 @@
+Website extraction and contact filtering adapted from
+https://github.com/userisaziz/google-maps-leads-scraper/tree/75f0a101863e036731a5489f551e751ad04ff35e/app/src/main/scraper
+The adapted modules use published contact details, structured metadata and contact links.
+Browser automation, obfuscation decoding and person inference are omitted.
+
+MIT License
+
+Copyright (c) 2026 Abdul Aziz
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+City index based on GeoNames cities15000, https://www.geonames.org/export/ (CC BY 4.0 https://creativecommons.org/licenses/by/4.0/).
+Selected fields, sorted by population. Business search data © OpenStreetMap contributors under ODbL 1.0.
+https://www.openstreetmap.org/copyright  https://opendatacommons.org/licenses/odbl/1-0/
+
+Email Finder adapts published-text email extraction and filtering from
+https://github.com/kiryano/Scout/blob/183868d4fe4b9800d649d814ad8685750cc5637d/app/scrapers/enrichment.py
+Adaptation uses JavaScript, returns all matching candidates and retains source evidence.
+
+MIT License
+
+Copyright (c) 2026 Scout
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Karnataka map and Indian place data
+© OpenStreetMap contributors, available under ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Karnataka extract dated 2026-12-09, provided by OpenStreetMap France.
+https://download.openstreetmap.fr/extracts/asia/india/karnataka-latest.osm.pbf
+The derived databases are supplied here in machine-readable form under ODbL 1.0.
+karnataka.json.gz contains selected named points and building centers, selected
+tags and approximate nearby place names. Each point has a type, OSM identifier,
+latitude, longitude and tags. bengaluru.json includes neighborhoods and approximate
+PIN centers derived from clustered address points. india.json includes city center
+adjustments in Karnataka. Supplementary cities, regions and aliases are adapted
+from GeoNames cities15000 and IN.zip, retrieved from the GeoNames export service.
+https://www.geonames.org/export/  https://creativecommons.org/licenses/by/4.0/
+GeoNames records are selected, normalized, grouped and supplemented with aliases.

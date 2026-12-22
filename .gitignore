@@ -1,0 +1,8 @@
+node_modules/
+data/
+.env
+connections.json
+local-providers.json
+.provider-key
+*.db*
+*.log

@@ -1,0 +1,39 @@
+RELAYDESK  |  Quick start
+=========================
+
+1. Double-click "Start Relaydesk.cmd" in this folder.
+2. Keep the window open while you use the app.
+3. Open http://127.0.0.1:4173/ in your browser.
+
+Choose "Create a workspace" to save your own work, or sign in if you
+already have an account. "Explore sample workspace" is for trying the app.
+
+To stop Relaydesk, press Ctrl+C in the window you opened in step 1.
+
+Your first import
+-----------------
+Go to Prospects > Import CSV and choose examples\example.csv to try it.
+Make a copy of the example if you want to use it for your own contacts.
+
+OpenAI and Hunter
+-----------------
+In your own workspace, open Settings > API keys > Add OpenAI key.
+Use a new key and keep it private. Hunter is optional for writing drafts.
+You can add contacts by hand or import a CSV without a Hunter account.
+
+Where to find things
+--------------------
+examples  Sample CSV for importing contacts
+docs      Detailed instructions in README.md
+config    Private settings in .env and templates for advanced setup
+data      Saved workspaces, local keys and database backups
+app       Program files, tests and deployment tools
+
+Keep config and data private. Leave both folders in place.
+You can use the app without editing any files.
+
+If the app does not open
+------------------------
+Check the launcher window for a message. Relaydesk uses Node.js 24.11
+or later in the 24.x series. If the port is busy, try the browser link
+above in case Relaydesk is already running.

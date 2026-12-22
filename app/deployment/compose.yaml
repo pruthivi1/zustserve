@@ -1,0 +1,53 @@
+name: relaydesk
+services:
+  relaydesk:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - relay-data:/app/data
+      - ${CONNECTIONS_HOST_FILE:-../../config/connections.example.json}:/run/relaydesk/connections.json:ro
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4173"
+      DATA_DIR: /app/data
+      CONNECTIONS_FILE: /run/relaydesk/connections.json
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:4173}
+      LEAD_RESEARCH: ${LEAD_RESEARCH:-false}
+      LEAD_PHOTON_URL: ${LEAD_PHOTON_URL:-}
+      LEAD_OVERPASS_URL: ${LEAD_OVERPASS_URL:-}
+      AUTO_BACKUP: ${AUTO_BACKUP:-false}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-0}
+      BACKUP_MIN_FREE_MIB: ${BACKUP_MIN_FREE_MIB:-0}
+      CLIENT_PILOT: ${CLIENT_PILOT:-false}
+      PILOT_OWNERS: ${PILOT_OWNERS:-}
+      ALLOW_DEMO: ${ALLOW_DEMO:-true}
+      ALLOW_SIGNUPS: ${ALLOW_SIGNUPS:-true}
+      VERIFY_SIGNUPS: ${VERIFY_SIGNUPS:-false}
+      AUTH_FROM: ${AUTH_FROM:-}
+      AUTH_MAIL_PROVIDER: ${AUTH_MAIL_PROVIDER:-resend}
+      AUTH_SMTP_HOST: ${AUTH_SMTP_HOST:-}
+      AUTH_SMTP_PORT: ${AUTH_SMTP_PORT:-587}
+      AUTH_SMTP_USER: ${AUTH_SMTP_USER:-}
+      AUTH_SMTP_PASS: ${AUTH_SMTP_PASS:-}
+      AUTH_MAIL_KEY: ${AUTH_MAIL_KEY:-}
+      MAILBOX_SECRET: ${MAILBOX_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      STRIPE_SECRET: ${STRIPE_SECRET:-}
+      STRIPE_PRICE: ${STRIPE_PRICE:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  relay-data:

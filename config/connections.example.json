@@ -1,0 +1,12 @@
+{
+  "replace-with-workspace-id": {
+    "live": false,
+    "verification": "mailbox",
+    "aiKey": "",
+    "aiModel": "gpt-5.4-mini",
+    "hunterKey": "",
+    "from": "",
+    "mailKey": "",
+    "inboundToken": ""
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "parse5": "7.3.0",
+    "csv-parse": "^7.0.3",
+    "ipaddr.js": "2.5.0",
+    "mailauth": "8.2.1",
+    "mailparser": "3.15.5",
+    "nodemailer": "10.6.5",
+    "robots-parser": "3.1.2",
+    "stripe": "^23.3.0"
+  },
+  "name": "relaydesk",
+  "private": true,
+  "scripts": {
+    "preflight": "node --env-file-if-exists=../config/.env scripts/preflight.mjs",
+    "restore": "node scripts/restore.mjs",
+    "workspace:delete": "node --env-file-if-exists=../config/.env scripts/delete-workspace.mjs",
+    "backup": "node --env-file-if-exists=../config/.env scripts/backup.mjs",
+    "backup:plan": "node --env-file-if-exists=../config/.env scripts/backup.mjs --preview",
+    "start": "node --env-file-if-exists=../config/.env backend/server.mjs",
+    "test": "node tests/test.mjs && node tests/test-providers.mjs && node tests/test-billing.mjs && node tests/test-upgrade.mjs && node tests/test-local-keys.mjs && node tests/test-finder.mjs && node tests/test-email-finder.mjs && node tests/test-verifier.mjs && node tests/test-confirmation.mjs && node tests/test-places.mjs && node tests/test-delivery.mjs && node tests/test-cold.mjs && node tests/test-pilot.mjs && node tests/test-quotes.mjs && node tests/test-assistant.mjs && node tests/test-automation.mjs && node tests/test-revenue.mjs && node tests/test-connector.mjs && node tests/test-client-address.mjs && node tests/test-backup-copy.mjs && node tests/test-backup-retention.mjs && node tests/test-readiness-monitor.mjs && node tests/test-monitor-alerts.mjs && node tests/test-storage.mjs && node tests/test-deletion.mjs && node tests/test-production.mjs && node tests/test-account-mail.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

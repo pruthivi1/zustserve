@@ -1,0 +1,296 @@
+.entrance {
+  display: grid;
+  min-height: 100svh;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+}
+.access,
+.poster {
+  display: grid;
+  place-items: center;
+}
+.auth {
+  width: min(406px, 90%);
+  padding: 30px 12px;
+  margin: auto;
+  border: 0;
+  box-shadow: none;
+}
+.auth h1 {
+  font-size: 30px;
+}
+.auth .brand {
+  margin-bottom: 48px;
+  font-size: 24px;
+}
+.auth form {
+  margin-top: 26px;
+}
+.auth input,
+.auth button {
+  padding: 12px;
+}
+.authnote,
+.sample-caption {
+  text-align: center;
+  font-size: 12px;
+}
+.poster {
+  margin: 14px 14px 14px 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 97% 85%, #9377fc 0%, transparent 53%),
+    radial-gradient(ellipse at 12% 2%, #6f5cdf 0%, transparent 65%), #372584;
+  color: white;
+}
+.poster-inner {
+  width: min(82%, 465px);
+  padding: 50px 0;
+}
+.poster h1 {
+  font-size: clamp(34px, 3.3vw, 52px);
+  line-height: 1.13;
+  letter-spacing: -1.8px;
+  margin: 20px 0;
+}
+.flag {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 650;
+  color: #ddd7ff;
+}
+.poster p {
+  color: #e9e6ff;
+  font-size: 17px;
+  max-width: 385px;
+}
+.preview {
+  margin-top: 48px;
+  background: white;
+  color: #202337;
+  padding: 24px;
+  border-radius: 17px;
+  box-shadow: 0 20px 50px #23145b40;
+}
+.preview > .row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  font-size: 16px;
+}
+.milestones {
+  margin-top: 14px;
+  position: relative;
+}
+.milestones .row {
+  padding: 10px 0;
+  font-size: 14px;
+}
+.milestones:before {
+  position: absolute;
+  content: '';
+  height: 60%;
+  top: 20%;
+  left: 16px;
+  border-left: 1px dashed #d4d3df;
+}
+.milestones .tile {
+  position: relative;
+  border-radius: 50%;
+}
+.sample-caption {
+  margin-top: 14px;
+  color: #eeeaff;
+}
+.first {
+  background: linear-gradient(120deg, #f1eeff, #ffffff);
+  border-color: #dad5f8;
+}
+.first .actions {
+  margin-top: 15px;
+}
+.options {
+  margin: 18px 0 0;
+  border: 1px solid #e3e4ed;
+  border-radius: 10px;
+  padding: 12px;
+}
+.options summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.options p {
+  font-size: 13px;
+}
+.wide {
+  width: min(1000px, 95%);
+}
+.row .cut {
+  min-width: 0;
+}
+.actions.title .filter {
+  margin: 0;
+}
+.list {
+  margin-top: 7px;
+}
+.list label {
+  padding-inline: 4px;
+}
+.list label:hover {
+  background: #edeafc;
+}
+.auth .err,
+.err {
+  overflow-wrap: anywhere;
+}
+.auth button:disabled {
+  cursor: wait;
+}
+input[type='datetime-local'] {
+  min-width: 0;
+}
+dialog,
+dialog input,
+dialog textarea {
+  max-width: 100%;
+}
+dialog .scroll {
+  max-height: 65vh;
+}
+dialog td .cut {
+  max-width: 240px;
+}
+tr[hidden] {
+  display: none;
+}
+.stats .card strong {
+  overflow-wrap: anywhere;
+}
+button.ghost:focus-visible,
+a:focus-visible,
+button:focus-visible,
+tr:focus-visible {
+  outline: 2px solid #8872f2;
+  outline-offset: 1px;
+}
+@media (max-width: 900px) {
+  .poster {
+    display: none;
+  }
+  .entrance {
+    display: flex;
+    justify-content: center;
+  }
+  .access {
+    width: 100%;
+  }
+}
+@media (max-width: 780px) {
+  .actions.title .filter {
+    max-width: 100%;
+  }
+  .stats .card .row {
+    flex-wrap: wrap;
+  }
+  .card strong {
+    font-size: 23px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  dialog {
+    padding: 18px;
+  }
+  .auth .brand {
+    margin-bottom: 23px;
+  }
+  .head .actions {
+    width: 100%;
+  }
+  .org {
+    flex-shrink: 0;
+  }
+  .chart {
+    height: auto;
+    min-height: 140px;
+  }
+  .task {
+    gap: 9px;
+  }
+  header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .board {
+    scroll-snap-type: x proximity;
+  }
+  .lane {
+    scroll-snap-align: start;
+  }
+  .actions.title {
+    flex-wrap: wrap;
+  }
+}
+.chart text {
+  font-family: inherit;
+}
+@media (max-width: 600px) {
+  .chart text {
+    font-size: 19px;
+  }
+  section:has(.scroll) table {
+    white-space: normal;
+  }
+  .scroll table:has(tr[data-do]) thead {
+    display: none;
+  }
+  .scroll table:has(tr[data-do]) tr:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 14px 0;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .scroll tr[data-do] td {
+    display: block;
+    border: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .scroll tr[data-do] td:first-child {
+    width: 100%;
+    font-size: 14px;
+  }
+  .scroll tr[data-do] td .cut {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .scroll tr[data-do='thread'] td:nth-child(2),
+  .scroll tr[data-do='review'] td:nth-child(2) {
+    width: 100%;
+  }
+  .scroll tr[data-do='detail'] td:nth-child(2):after {
+    content: ' people';
+  }
+  .scroll tr[data-do='detail'] td:nth-child(3):after {
+    content: ' sent';
+  }
+  .scroll tr[data-do='detail'] td:nth-child(4):after {
+    content: ' replies';
+  }
+  .scroll tr[data-do='detail'] td:nth-child(5):after {
+    content: ' for review';
+  }
+  .scroll tr[data-do='review'] td:nth-child(3):before {
+    content: 'Step ';
+  }
+  .scroll tr[data-do] td:last-child {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Relaydesk readiness check every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=relaydesk-monitor.service
+
+[Install]
+WantedBy=timers.target

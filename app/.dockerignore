@@ -1,0 +1,7 @@
+node_modules
+data
+.env*
+connections*.json
+*.db*
+.git
+*.log
