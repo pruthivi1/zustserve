@@ -49,7 +49,7 @@ export function quotation(s,b,actor,check){
     prev.sentAt=at;
     prev.sentBy=actor;
     log(s,'Quote marked sent',prev.ref,actor);
-    return {message:'Follow-up scheduled. No message was sent by Relaydesk.'};
+    return {message:'Follow-up scheduled. No message was sent by Zustserve.'};
   }
   check((prev?.id||'')===b.previous,'This quote changed. Open the latest version.');
   const terms=String(b.terms||'').trim();

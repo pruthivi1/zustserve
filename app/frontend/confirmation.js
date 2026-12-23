@@ -81,7 +81,7 @@ function mcList() {
  <section class="mc-log"><div class="ev-caption"><h2>Mailbox history</h2><small>${total} confirmed · ${list.length} checks</small></div>
  ${rows || '<p class="mc-empty">Your first request and its result will appear here.</p>'}
  </section>
- <details class="ev-explain"><summary>How does confirmation work?</summary><p>Relaydesk checks the reply against the sending domain’s published DKIM key. The signed sender, recipient, subject, and reply phrase must match the request. Unsupported signatures or an expired request leave the mailbox unconfirmed. The message file is processed in memory. Anyone in this workspace can see the result.</p></details>
+ <details class="ev-explain"><summary>How does confirmation work?</summary><p>Zustserve checks the reply against the sending domain’s published DKIM key. The signed sender, recipient, subject, and reply phrase must match the request. Unsupported signatures or an expired request leave the mailbox unconfirmed. The message file is processed in memory. Anyone in this workspace can see the result.</p></details>
  </div>`;
 }
 function mcReview(item) {
@@ -118,7 +118,7 @@ function mcReview(item) {
         'mailboxConfirm',
         `<p>In your Gmail inbox, open the recipient’s reply. Use the three dots next to Reply and choose <b>Download message</b>.</p>
  <label>Original incoming reply<input required type="file" name="eml" accept=".eml,message/rfc822"></label>
- <small>Up to 320 KB. Relaydesk checks the file without saving a copy.</small>
+ <small>Up to 320 KB. Zustserve checks the file without saving a copy.</small>
  <div class="mc-actions">${remove}${submit('Verify reply')}</div>`,
         item.id,
       ),

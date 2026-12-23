@@ -1,7 +1,7 @@
 import { randomBytes, createHash } from 'node:crypto';
 import { cancelPending, day } from './workflow.mjs';
 
-export function log(s, title, detail = '', actor = 'Relaydesk') {
+export function log(s, title, detail = '', actor = 'Zustserve') {
   s.history = [{ title, detail, actor, at: Date.now() }, ...(s.history || [])].slice(0, 300);
 }
 export function validTimeZone(zone) {

@@ -1,0 +1,25 @@
+name: Relaydesk release checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run test:release
+      - name: Private staging image
+        run: |
+          docker compose -f deployment/compose.yaml -f deployment/compose-staging.yaml up --build -d --wait --wait-timeout 180
+          docker compose -f deployment/compose.yaml -f deployment/compose-staging.yaml exec -T relaydesk node scripts/check-staging.mjs
+          docker compose -f deployment/compose.yaml -f deployment/compose-staging.yaml restart --timeout 100
+          docker compose -f deployment/compose.yaml -f deployment/compose-staging.yaml up -d --wait --wait-timeout 180
+          docker compose -f deployment/compose.yaml -f deployment/compose-staging.yaml exec -T relaydesk node scripts/check-staging.mjs

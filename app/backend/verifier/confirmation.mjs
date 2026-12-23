@@ -8,7 +8,7 @@ import { log } from '../operations.mjs';
 
 const day = 86_400_000;
 const maxMessage = 320000;
-const subject = (ref) => 'Relaydesk mailbox check ' + ref;
+const subject = (ref) => 'Zustserve mailbox check ' + ref;
 const replyLine = (ref) => 'Confirmed ' + ref;
 export function draftFor(item) {
   const { ref, sender, email } = item;
@@ -19,7 +19,7 @@ export function draftFor(item) {
     body: [
       'Hi,',
       '',
-      'This is the Relaydesk mailbox test you agreed to. Please reply to this email with the following line at the top of your reply.',
+      'This is the Zustserve mailbox test you agreed to. Please reply to this email with the following line at the top of your reply.',
       '',
       replyLine(ref),
       '',

@@ -3,6 +3,7 @@ name: relaydesk-production
 services:
   relaydesk:
     read_only: true
+    stop_grace_period: 105s
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     tmpfs:

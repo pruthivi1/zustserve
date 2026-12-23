@@ -9,6 +9,8 @@ import {DatabaseSync} from 'node:sqlite';
 process.chdir(fileURLToPath(new URL('../../',import.meta.url)));
 const env=process.env;
 const {pilot,owners,issues}=deployment(env);
+if(process.argv.includes('--production') && env.NODE_ENV!=='production')
+  issues.push('Production preflight requires NODE_ENV=production');
 if(!pilot)issues.push('Set CLIENT_PILOT=true in a dedicated pilot configuration');
 if(!owners.size)console.log('No new workspace owners enabled. Existing owners can invite team members.');
 const dir=resolve(env.DATA_DIR||'data');
@@ -27,7 +29,9 @@ else {
   const db=new DatabaseSync(path,{readOnly:true});
   try{
     if(db.prepare('PRAGMA quick_check').get().quick_check!=='ok')issues.push('Database check failed');
-    const row=db.prepare('SELECT * FROM snapshot_status WHERE id=1').get();
+    const hasTable=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='snapshot_status'").get();
+    if(!hasTable)issues.push('Scheduled backups have not been initialized for this database.');
+    const row=hasTable ? db.prepare('SELECT * FROM snapshot_status WHERE id=1').get() : null;
     if(row?.cleanup_failed)issues.push('Local backup cleanup failed. Inspect disk space and file permissions.');
     const stamp=verifiedStamp(folder,row);
     if(!stamp || Date.now()-stamp>26*3600000)

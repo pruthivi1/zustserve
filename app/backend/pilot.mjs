@@ -46,7 +46,7 @@ export function configureInvites(db){
     db.exec('ALTER TABLE invites ADD COLUMN recipient TEXT');
 }
 
-export function startSnapshots(env,db,pilot){
+export function startSnapshots(env,db,pilot,stopping=()=>false){
   const enabled=pilot||env.AUTO_BACKUP==='true';
   if(!enabled)return ()=>({enabled:false});
   const days = retentionDays(env.BACKUP_RETENTION_DAYS);
@@ -92,6 +92,7 @@ export function startSnapshots(env,db,pilot){
   }
 
   function tick() {
+    if (stopping()) return;
     const {last} = status();
     if (busy || (last && Date.now() - last < day)) return;
     previous = current();

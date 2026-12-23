@@ -1,10 +1,10 @@
 import {createInterface} from 'node:readline';
 
-const base=new URL(process.env.RELAYDESK_ORIGIN);
-if(base.origin!==process.env.RELAYDESK_ORIGIN||
-  !(base.protocol==='https:'||(base.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(base.hostname))))throw Error('Use a trusted HTTPS origin or local Relaydesk origin');
-const key=process.env.RELAYDESK_KEY;
-if(!/^rd_[0-9a-f]{64}$/.test(key||''))throw Error('Set RELAYDESK_KEY');
+const base=new URL((process.env.ZUSTSERVE_ORIGIN || process.env.RELAYDESK_ORIGIN));
+if(base.origin!==(process.env.ZUSTSERVE_ORIGIN || process.env.RELAYDESK_ORIGIN)||
+  !(base.protocol==='https:'||(base.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(base.hostname))))throw Error('Use a trusted HTTPS origin or local Zustserve origin');
+const key=process.env.ZUSTSERVE_KEY || process.env.RELAYDESK_KEY;
+if(!/^rd_[0-9a-f]{64}$/.test(key||''))throw Error('Set ZUSTSERVE_KEY');
 const tools=[
   {name:'relaydesk_summary',description:'Count pending Inbox requests and show up to 25 routine request categories and anonymous references.',
    inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -22,9 +22,9 @@ async function call(params){
   try{
     const r=await fetch(new URL('/connector',base),{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
       headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify(body)});
-    if(!r.ok)return content('Relaydesk refused the request (HTTP '+r.status+'). Check access and refresh the summary.',true);
+    if(!r.ok)return content('Zustserve refused the request (HTTP '+r.status+'). Check access and refresh the summary.',true);
     return content(JSON.stringify(await r.json()));
-  }catch{return content('Relaydesk unavailable',true);}
+  }catch{return content('Zustserve unavailable',true);}
 }
 let ready=false;
 for await(const line of createInterface({input:process.stdin,crlfDelay:Infinity})){

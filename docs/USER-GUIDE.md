@@ -120,3 +120,11 @@ Relaydesk is designed to protect both your contacts and your workspace:
 - **Setting up Gmail / Microsoft 365:** [docs/Mailbox-setup.md](Mailbox-setup.md)
 - **Account verification & password reset mail:** [docs/Account-mail.md](Account-mail.md)
 - **Monitoring & backup copies:** [docs/Monitoring.md](Monitoring.md) and [docs/Backup-copy.md](Backup-copy.md)
+## Daily sales report for the workspace owner
+
+In Settings, find Daily sales report, select Email me every day, choose an India time and save. The suggested time is 8 AM. The email goes to the owner's sign-in address through the account mail provider. This sends a real account email even when campaign delivery is simulated. Only the owner can change this setting. Sample workspaces are excluded.
+
+The report covers the previous calendar day in India and shows current follow-ups, outstanding balances and drafts. It uses the same job values and payment corrections as Reports. Message counts include simulated activity.
+
+If the scheduled time has passed, Relaydesk attempts today's report when enabled or when the server comes back online. It skips missed days. To prevent duplicates, a submission with uncertain delivery is not repeated automatically. Check the latest attempt in Settings and inspect the provider's delivery log if the email is missing. Uncheck the option and save to stop future reports. Deletion review pauses reporting. After restoring a backup, enable the schedule again.
+

@@ -1,6 +1,6 @@
 # Relaydesk deployment
 
-Use a clean release archive on a host with Docker Compose 2.40 or later. Keep the existing site's nginx configuration and containers intact. Run the commands from the release's app directory. Use a clean shell without development environment variables or a project name override. Keep private files outside the extracted release.
+Before packaging, run `npm ci --ignore-scripts` and `npm run test:release` from app. Record the passing archive checksum and the built application image ID. Review the pinned Node image digest on each maintenance release and repeat the tests after updating it. Use a clean release archive on a host with Docker Compose 2.40 or later. Keep the existing site's nginx configuration and containers intact. Run the commands from the release's app directory. Use a clean shell without development environment variables or a project name override. Keep private files outside the extracted release.
 
 ## Private staging
 
@@ -26,7 +26,7 @@ production() {
 }
 production config --quiet
 production up --build -d --wait --wait-timeout 600
-production exec -T relaydesk node scripts/preflight.mjs
+production exec -T relaydesk node scripts/preflight.mjs --production
 curl --fail http://127.0.0.1:4173/ready
 ```
 

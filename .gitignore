@@ -1,8 +1,11 @@
 node_modules/
 data/
 .env
-connections.json
+*.env
+.env.*
+!.env.example
 local-providers.json
 .provider-key
+connections.json
 *.db*
 *.log

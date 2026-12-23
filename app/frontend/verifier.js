@@ -271,7 +271,7 @@ async function evExport() {
   );
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'relaydesk-email-checks.csv';
+  a.download = 'zustserve-email-checks.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }

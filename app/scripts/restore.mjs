@@ -29,6 +29,7 @@ try{
   for(const table of ['sessions','invites','codes','booking_links','inbox_link'])
     db.exec('DELETE FROM '+table);
   db.exec("UPDATE spaces SET data=json_set(data,'$.paused',json('true'),'$.rev',json_extract(data,'$.rev')+1)");
+  db.exec("UPDATE spaces SET data=json_remove(data,'$.reportTime') WHERE json_type(data,'$.reportTime') IS NOT NULL");
   db.exec("UPDATE spaces SET data=json_remove(data,'$.deletionRequest') WHERE json_type(data,'$.deletionRequest') IS NOT NULL");
   db.exec("UPDATE spaces SET data=json_set(data,'$.automation.enabled',json('false'),'$.automation.status','Paused after restore') WHERE json_type(data,'$.automation')='object'");
   db.exec("UPDATE spaces SET data=json_remove(data,'$.formCode','$.connector') WHERE json_type(data,'$.formCode') IS NOT NULL OR json_type(data,'$.connector') IS NOT NULL");

@@ -14,7 +14,7 @@ function automationView(){
   const a=s.automation,c=a?.config;
   const header=head('Automation','Daily prospect research and draft preparation · India time',
     btn('Lead Finder','LeadFinder')+(s.owner&&!a?.work?btn(c?'Edit schedule':'Create schedule','autoEdit','primary'):''));
-  if(!c)return header+'<section class="clientGuide"><h2>Start the day with prospects to review</h2><p>Choose a list or saved area search, set a minimum buyer fit and describe your offer. Relaydesk checks for duplicates and prepares introductions. You choose what moves to Outbox.</p>'+
+  if(!c)return header+'<section class="clientGuide"><h2>Start the day with prospects to review</h2><p>Choose a list or saved area search, set a minimum buyer fit and describe your offer. Zustserve checks for duplicates and prepares introductions. You choose what moves to Outbox.</p>'+
     (s.demo?'<p>Try a sample list in Lead Finder first. The demo uses only local data.</p>':'')+
     (!s.owner?'<p>The workspace owner manages schedules.</p>':'')+'</section>';
   const source=autoSources().find(x=>x[0]===c.source)?.[1]||'Saved search removed';

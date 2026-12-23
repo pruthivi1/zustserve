@@ -168,7 +168,7 @@ function quoteAction(a,id){
   }
   if(a==='qtSent')return modal('Record sent quote',form('quoteSent',
     '<p>'+esc(q.company)+' · '+q.ref+' · '+qMoney(q.total)+'</p>'+
-    '<label class="jobCheck"><input type="checkbox" name="confirm" value="yes" required>I already sent this version outside Relaydesk.</label>'+
+    '<label class="jobCheck"><input type="checkbox" name="confirm" value="yes" required>I already sent this version outside Zustserve.</label>'+
     field('Follow up on','due',[q.valid,new Date(Date.now()+19800000+2*86400000).toISOString().slice(0,10)].sort()[0],'date','required min="'+qToday()+'"')+
     '<p>This replaces the next action and quote amount on the job. No message will be sent.</p>'+
     '<input type="hidden" name="job" value="'+q.job+'">'+submit('Schedule follow-up'),id));

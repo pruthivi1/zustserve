@@ -31,7 +31,7 @@
   padding: 7px;
 }
 .month .cell.faint {
-  color: #a6acbf;
+  color: var(--muted);
   background: #fff;
 }
 .month .cell:hover,

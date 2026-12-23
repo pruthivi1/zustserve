@@ -90,7 +90,7 @@ function inboxStatus() {
 }
 function deliveryBanner(p){
   const route=s.deliveryRoute;
-  const mode=route?'Live · '+esc(route.name)+' · From '+esc(route.sender):'Simulation · No email leaves Relaydesk';
+  const mode=route?'Live · '+esc(route.name)+' · From '+esc(route.sender):'Simulation · No email leaves Zustserve';
   return '<div class="help"><b>'+mode+'</b>'+(p?'<br>To '+esc(p.email):'')+
     (s.paused?'<br>Sending paused. Resume in Outbox.':'')+
     (s.live&&s.mailbox.held?'<br>Waiting for mailbox sync.':'')+
@@ -250,7 +250,7 @@ function exportMeeting(t, name) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Relaydesk//Meetings//EN',
+    'PRODID:-//Zustserve//Meetings//EN',
     'BEGIN:VEVENT',
     'UID:' + String(t) + '@relaydesk.local',
     'DTSTAMP:' + stamp(Date.now()),
@@ -373,7 +373,7 @@ function reports() {
       ['When', 'Event', 'Details', 'By'],
       (s.history || []).map(
         (entry) =>
-          `<tr><td>${date(entry.at)}</td><td><b>${esc(entry.title)}</b></td><td><div class="cut">${esc(entry.detail)}</div></td><td>${esc(entry.actor)}</td></tr>`,
+          `<tr><td>${date(entry.at)}</td><td><b>${esc(entry.title)}</b></td><td><div class="cut">${esc(entry.detail)}</div></td><td>${esc(entry.actor === 'Relaydesk' ? 'Zustserve' : entry.actor)}</td></tr>`,
       ),
     ) +
     '</section>'

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api
+Disallow: /connector
+Disallow: /inbound
+Disallow: /enquiries
+Disallow: /health
+Disallow: /ready
+
+Sitemap: https://zustserve.com/sitemap.xml

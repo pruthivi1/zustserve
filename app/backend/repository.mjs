@@ -60,10 +60,12 @@ export function repository(db, check) {
     }
   }
   function create(id, state) {
-    transaction(() => {
+    function write() {
       insert.run(id, encode(state));
       persist(id, state);
-    });
+    }
+    if (db.isTransaction) write();
+    else transaction(write);
   }
   function load(id) {
     return transaction(() => {

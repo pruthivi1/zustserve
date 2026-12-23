@@ -294,7 +294,7 @@ function efExport() {
     }),
   );
   const link = document.createElement('a');
-  link.download = 'relaydesk-email-finder.csv';
+  link.download = 'zustserve-email-finder.csv';
   link.href = href;
   link.click();
   setTimeout(() => URL.revokeObjectURL(href), 2000);

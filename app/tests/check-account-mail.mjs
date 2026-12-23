@@ -105,6 +105,21 @@ try{
   await send(first,'form','Confirm your Relaydesk email');
   await first.click('form button.primary');
   await first.getByText('Add your first buyer').waitFor();
+  await first.click('a[href="#Settings"]');
+  const report = first.locator('form[data-form=dailyReport]');
+  await report.locator('[name=enabled]').check();
+  await report.locator('[name=time]').fill('00:00');
+  await report.locator('button').click();
+  for(let i=0;i<100&&!messages.at(-1).includes('Relaydesk daily sales report');i++)
+    await first.waitForTimeout(100);
+  assert.match(messages.at(-1),/Relaydesk daily sales report/);
+  assert.match(messages.at(-1),/To: owner@example.org/);
+  await first.reload();
+  await first.getByText(/Accepted by mail provider/).waitFor();
+  await report.locator('[name=enabled]').uncheck();
+  await report.locator('button').click();
+  await first.getByText('Daily report disabled').waitFor();
+  console.log('PASS daily report opt-in, SMTP submission to owner, status and opt-out');
   await second.fill('[name=email]','owner@example.org');
   await second.click('[data-do=recover]');
   assert.equal(await second.inputValue('dialog [name=email]'),'owner@example.org');
@@ -117,7 +132,7 @@ try{
   await second.click('form button.primary');await second.getByText('Invalid login').waitFor();
   await second.fill('[name=password]','second-password');
   await second.click('form button.primary');await second.getByText('Add your first buyer').waitFor();
-  assert.equal(messages.length,2);assert.deepEqual(errors,[]);
+  assert.equal(messages.length,3);assert.deepEqual(errors,[]);
   console.log('PASS real SMTP over loopback STARTTLS with authentication, signup, mobile reset, revoked session, old and new passwords');
 }finally{await browser?.close();const closed=once(server,'close');server.kill();smtp.close();await closed;fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

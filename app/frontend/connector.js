@@ -12,8 +12,8 @@ function connectorSettings(){
 }
 function showConnectorKey(key){
   modal('Save your assistant key','<div data-key-once><p>Shown once. Store it in your MCP client’s secret settings. Never paste it into a chat.</p>'+
-    '<label>RELAYDESK_KEY<input readonly autocomplete="off" value="'+esc(key)+'"></label>'+
-    '<p>Set RELAYDESK_ORIGIN to '+esc(location.origin)+' and run Node with app/scripts/relaydesk-mcp.mjs. See the connector guide for setup.</p></div>');
+    '<label>ZUSTSERVE_KEY<input readonly autocomplete="off" value="'+esc(key)+'"></label>'+
+    '<p>Set ZUSTSERVE_ORIGIN to '+esc(location.origin)+' and run Node with app/scripts/zustserve-mcp.mjs. See the connector guide for setup.</p></div>');
 }
 function mentionButton(pid){
   if(s.demo||s.members.length<2)return '';

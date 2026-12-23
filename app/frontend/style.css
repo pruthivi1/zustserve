@@ -10,7 +10,7 @@ body {
     sans-serif;
   --v: #6250da;
   --line: #e4e6ee;
-  --muted: #72798e;
+  --muted: #586077;
 }
 button,
 input,
@@ -282,19 +282,19 @@ section {
 }
 .c1 {
   background: #e3f6f1;
-  color: #14836f;
+  color: #106e5d;
 }
 .c2 {
   background: #eaf1ff;
-  color: #4074cb;
+  color: #315fab;
 }
 .c3 {
   background: #fff1dc;
-  color: #b6741f;
+  color: #915711;
 }
 .c4 {
   background: #fce8f1;
-  color: #b64b79;
+  color: #a23b68;
 }
 .spark {
   position: absolute;
@@ -367,7 +367,7 @@ section {
 }
 .pill.good {
   background: #e4f7ef;
-  color: #138164;
+  color: #106e55;
 }
 .pill.warn {
   background: #fff3dc;
@@ -571,6 +571,12 @@ dialog::backdrop {
   }
 }
 @media (max-width: 780px) {
+  .menu-shade {
+    position: fixed;
+    inset: 0;
+    background: #10152c55;
+    z-index: 3;
+  }
   aside {
     display: none;
     box-shadow: 0 0 40px #1113;

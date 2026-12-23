@@ -12,6 +12,20 @@ function clientGuide(){
   return '<section class="clientGuide"><div class="row"><b class="push">Workspace setup · Step '+(step+1)+' of 3</b>'+
     (s.owner?btn('Hide for team','pilotHide','link'):'')+'</div><progress max="3" value="'+step+'"></progress><h2>'+title+'</h2><p>'+text+'</p><div class="actions">'+buttons+'</div></section>';
 }
+function dailyReportPanel(){
+  const delivery=s.reportDelivery;
+  if(!delivery)return '';
+  const last=delivery.last;
+  const disabled=!delivery.available||s.deletionRequest;
+  return '<section><h2>Daily sales report</h2><p>Send yesterday’s sales, collections and today’s follow-ups to '+esc(s.email)+'.</p>'+
+    (last?'<p>Last attempt · '+esc(last.day)+' · '+esc(last.status)+'</p>':'')+
+    (disabled?'<p>'+(s.deletionRequest?'Paused during deletion review.':'Configure account mail to enable delivery.')+'</p>':'')+
+    (disabled&&!s.reportTime?'':form('dailyReport',
+      '<label><input type="checkbox" name="enabled" '+(s.reportTime?'checked':'')+'> Email me every day</label>'+
+      field('Delivery time (IST)','time',s.reportTime||'08:00','time','required')+
+      '<p>If the selected time has passed, the first report goes out within a minute.</p>'+
+      submit('Save daily report')) )+'</section>';
+}
 function pilotPanel(){
   if(s.demo)return '';
   const state=s.pilotStatus;
@@ -25,7 +39,7 @@ function pilotPanel(){
     ['Separate backup copy',backup.copyRequired?(backup.last?'Checked':'Awaiting verification'):'Not configured'],
     ['Local snapshot cleanup',backup.retentionDays?'After '+backup.retentionDays+' days':'Off'],
     ['Free space check',({off:'Off',checking:'Checking…',low:'Low · contact operator',unknown:'Unavailable · contact operator',ok:'Passed'})[backup.storage]||'Off']);
-  return '<section class="clientGuide"><div class="row"><h2 class="push">Account access</h2>'+
+  return dailyReportPanel()+'<section class="clientGuide"><div class="row"><h2 class="push">Account access</h2>'+
     btn('Sign out other sessions','pilotSignout')+'</div><p>'+s.sessionCount+' active sign-in(s) for your account, including this one.</p>'+
     (state?'<h3>Workspace checks</h3><p>These reflect server settings. Confirm provider access and recovery separately.</p>'+
     '<div class="pilotChecks">'+checks.map(([a,b])=>'<div><small>'+a+'</small><b>'+esc(b)+'</b></div>').join('')+'</div>'+
@@ -72,7 +86,7 @@ async function pilotAction(action){
     s.rev=Math.max(s.rev,response.rev);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(response,null,2)],{type:'application/json'}));
-    link.download='relaydesk-business-records-'+jobDay()+'.json';
+    link.download='zustserve-business-records-'+jobDay()+'.json';
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
   }
   if(action==='pilotExport' && confirm('Download this workspace’s contact and job records, including private notes? Store the file securely.')){
@@ -82,7 +96,7 @@ async function pilotAction(action){
     s.rev=Math.max(s.rev,response.rev);
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([JSON.stringify(response,null,2)],{type:'application/json'}));
-    link.download='relaydesk-sales-'+jobDay()+'.json';
+    link.download='zustserve-sales-'+jobDay()+'.json';
     link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
   }
 }

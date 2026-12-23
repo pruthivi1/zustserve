@@ -2,7 +2,18 @@ import {accountMailer} from './account-mail.mjs';
 import { randomInt, randomBytes, createHash, scrypt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
-const scryptAsync = promisify(scrypt);
+const derive = promisify(scrypt);
+let activeHashes = 0;
+export class PasswordBusy extends Error {}
+async function scryptAsync(...args) {
+  if (activeHashes >= 8) throw new PasswordBusy();
+  activeHashes++;
+  try {
+    return await derive(...args);
+  } finally {
+    activeHashes--;
+  }
+}
 
 export function passwordHash(password) {
   const salt = randomBytes(32).toString('hex');
@@ -79,8 +90,8 @@ export function createIdentity({ db, check, env, limit }) {
     if(pending.has(key))return response;
     pending.add(key);
     try {
-      await deliver(email,sign ? 'Confirm your Relaydesk email' : 'Reset your Relaydesk password',
-        'Your Relaydesk '+(sign?'signup':'password reset')+' code is '+code+
+      await deliver(email,sign ? 'Confirm your Zustserve email' : 'Reset your Zustserve password',
+        'Your Zustserve '+(sign?'signup':'password reset')+' code is '+code+
         '. It expires in ten minutes. If you did not request this, ignore this message.');
       // A delayed reply must not re-enable a code after a reset, password change or removal.
       const latest=db.prepare('SELECT hash FROM users WHERE email=?').get(email);
@@ -136,11 +147,21 @@ export function createIdentity({ db, check, env, limit }) {
       user.hash && typeof password === 'string' && password.length >= 10 && password.length <= 128,
       'Enter a password with 10–128 characters.',
     );
-    check(await matchesAsync(String(current), user.hash), 'Current password is incorrect.');
+    check(typeof current === 'string' && current.length <= 128 && await matchesAsync(current, user.hash), 'Current password is incorrect.');
     const nextHash = await passwordHashAsync(password);
-    db.prepare('UPDATE users SET hash=? WHERE email=?').run(nextHash, user.email);
-    db.prepare('DELETE FROM codes WHERE email=?').run(user.email);
-    db.prepare('DELETE FROM sessions WHERE email=? AND token<>?').run(user.email, key);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const updated = db.prepare(`UPDATE users SET hash=? WHERE email=? AND hash=?
+        AND EXISTS (SELECT 1 FROM sessions WHERE email=? AND token=? AND expires>?)`)
+        .run(nextHash, user.email, user.hash, user.email, key, Date.now());
+      check(updated.changes === 1, 'Session changed. Sign in again.');
+      db.prepare('DELETE FROM codes WHERE email=?').run(user.email);
+      db.prepare('DELETE FROM sessions WHERE email=? AND token<>?').run(user.email, key);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
   }
   return { flags, consume, send, reset, change, resetAsync, changeAsync };
 }

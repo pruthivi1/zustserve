@@ -318,8 +318,8 @@ export function createMailbox({ db, env, origin, check, load, save, reply, log }
     }
   }
   function poll() {
-    for (const { space } of db.prepare('SELECT space FROM inbox_link').all())
-      sync(space).catch(() => {});
+    const links = db.prepare('SELECT space FROM inbox_link').all();
+    return Promise.allSettled(links.map(({space}) => sync(space)));
   }
   async function send(id,message,valid,test=false){
     const row=get(id);

@@ -61,7 +61,7 @@ const esc = (v) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 const logo =
-  '<div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M3 5h18l-4 5H9l-3 4H2l6-8zm6 8h8l-5 6H5z"/></svg></span>Relaydesk</div>';
+  '<div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M3 5h18l-4 5H9l-3 4H2l6-8zm6 8h8l-5 6H5z"/></svg></span>Zustserve</div>';
 const btn = (label, act, cls = '', icon = '', id = '') =>
   '<button type="button" class="' +
   cls +
@@ -256,13 +256,18 @@ const area = (title, key, v = '', attrs = 'required') =>
 const submit = (label) => '<button class="primary">' + label + '</button>';
 const form = (act, body, id = '') =>
   '<form data-form="' + act + '" data-id="' + id + '">' + body + '<p class="err"></p></form>';
+const productHome = document.getElementById('rd-home');
 function auth() {
+  if (productHome && !location.hash && !signup) {
+    root.replaceChildren(productHome);
+    return;
+  }
   root.innerHTML =
     '<div class="entrance"><div class="access"><div class="auth">' +
     logo +
     '<h1>' +
-    (signup ? 'Create your account' : 'Welcome back') +
-    '</h1><p>Manage outreach from one workspace.</p>' +
+    (signup ? 'Create your account' : 'Zustserve Sales CRM') +
+    '</h1><p>Manage leads, email follow-ups, quotes and orders with Zustserve. Track payments and get daily sales reports.</p>' +
     form(
       signup ? 'signup' : 'login',
       (signup
@@ -294,7 +299,7 @@ function auth() {
     (s.flags?.demo === false
       ? ''
       : '<p class="authnote">Try 72 sample contacts with simulated delivery.</p>') +
-    '</div></div><div class="poster"><div class="poster-inner"><div class="flag">RELAYDESK &nbsp; / &nbsp; SALES WORKSPACE</div><h1>From first contact<br>to the next meeting.</h1><p>Review every email, track replies and keep deals moving with your team.</p><div class="preview"><div class="row"><span class="tile">' +
+    '</div></div><div class="poster"><div class="poster-inner"><div class="flag">ZUSTSERVE &nbsp; / &nbsp; SALES WORKSPACE</div><h1>From first contact<br>to the next meeting.</h1><p>Review every email, track replies and keep deals moving with your team.</p><div class="preview"><div class="row"><span class="tile">' +
     ic('Campaigns') +
     '</span><b class="push">Design partners</b>' +
     pill('Active') +
@@ -345,7 +350,7 @@ function render() {
     (p) => p.email && p.stage === 'New' && !p.blocked && !p.companyStop && !touched.has(p.id),
   );
   root.innerHTML =
-    '<aside>' +
+    '<aside id="workspace-nav">' +
     logo +
     '<div class="org"><b>' +
     esc(s.name[0]) +
@@ -381,7 +386,7 @@ function render() {
     (s.demo ? 'Sample workspace' : s.pro ? 'Pro workspace' : 'Free workspace') +
     '</small></div>' +
     btn('', 'logout', 'ghost', 'logout') +
-    '</div></aside><main><header>' +
+    '</div></aside><div class="menu-shade" hidden></div><main><header>' +
     btn('', 'menu', 'ghost mobile', 'menu') +
     ic(page) +
     '<b>' +
@@ -391,6 +396,9 @@ function render() {
     pill(s.paused ? 'Paused' : s.live ? 'Live' : 'Simulation') +
     '</header><article></article></main>';
   $('article').innerHTML = views[page]();
+  const menu = $('[data-do=menu]');
+  menu.setAttribute('aria-controls', 'workspace-nav');
+  menu.setAttribute('aria-expanded', 'false');
   document.querySelectorAll('button:empty').forEach((b) => b.remove());
   document.querySelectorAll('button[data-do=logout]').forEach((b) => (b.title = 'Sign out'));
 }
@@ -784,7 +792,7 @@ const views = {
                   '</small>' +
                   money(p.value) +
                   '<small>' +
-                  esc(p.next || p.meeting) +
+                  esc(p.next || meetingLabel(p)) +
                   '</small>',
                 'person',
                 '',
@@ -1036,7 +1044,7 @@ async function go(a, id) {
       focusDate = id === focusDate ? '' : id;
       return render();
     case 'menu':
-      return $('aside').classList.toggle('open');
+      return setMobileMenu(true);
     case 'close':
       return dlg.close();
     case 'signup':
@@ -1119,7 +1127,7 @@ async function go(a, id) {
       );
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'relaydesk-contacts.csv';
+      link.download = 'zustserve-contacts.csv';
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       return;
@@ -1313,7 +1321,7 @@ async function go(a, id) {
                   ? 'Live email to ' +
                     esc(by[m.pid].email) +
                     '. Postal address and opt-out text appended. Owner approval required.'
-                  : 'Simulation only. No email will leave Relaydesk.') +
+                  : 'Simulation only. No email will leave Zustserve.') +
                 '</div><div class="actions"><button name="choice" value="Approve" class="primary" ' +
                 (s.live && (!s.owner || !by[m.pid].optIn || !canApprove(by[m.pid])) ? 'disabled' : '') + '>Approve ' +
                 (s.live ? 'live send' : 'simulation') +
@@ -1389,7 +1397,29 @@ async function go(a, id) {
       );
   }
 }
+function meetingLabel(person) {
+  const time = person.meetingAt || Date.parse(person.meeting);
+  return Number.isFinite(time) ? date(time) : '';
+}
+
+function setMobileMenu(open) {
+  const nav = $('#workspace-nav');
+  if (!nav) return;
+  nav.classList.toggle('open', open);
+  $('main').inert = open;
+  $('.menu-shade').hidden = !open;
+  const trigger = $('[data-do=menu]');
+  trigger.setAttribute('aria-expanded', String(open));
+  if (open) nav.querySelector('a').focus();
+  else trigger.focus();
+}
+
+matchMedia('(max-width: 780px)').addEventListener('change', () => {
+  if ($('#workspace-nav.open')) setMobileMenu(false);
+});
+
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.menu-shade, #workspace-nav.open a')) setMobileMenu(false);
   let b = e.target.closest('[data-do]');
   if (b) {
     if (b.tagName === 'BUTTON') b.disabled = true;
@@ -1401,8 +1431,6 @@ document.addEventListener('click', (e) => {
       });
     return;
   }
-  if (e.target.closest('aside a')) $('aside').classList.remove('open');
-  else if (!e.target.closest('aside')) $('aside')?.classList.remove('open');
 });
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1478,6 +1506,18 @@ document.addEventListener('change', (e) => {
   } else if (e.target.id === 'mailstatus') filterList(e);
 });
 document.addEventListener('keydown', (e) => {
+  const nav = $('#workspace-nav.open');
+  if (nav && !dlg.open) {
+    if (e.key === 'Escape') setMobileMenu(false);
+    if (e.key === 'Tab') {
+      const items = nav.querySelectorAll('a[href],button:enabled');
+      const first = items[0], last = items[items.length - 1];
+      if (e.target === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    }
+  }
   if (e.key === 'Enter' && e.target.matches('tr[data-do]')) e.target.click();
 });
 dlg.addEventListener('close', () => {
@@ -1501,6 +1541,7 @@ setInterval(async () => {
     location.hash.startsWith('#book-') ||
     dlg.open ||
     document.hidden ||
+    $('#workspace-nav.open') ||
     page === 'Settings' ||
     (page === 'EmailVerifier' && verifierEditing()) ||
     (page === 'EmailFinder' && emailFinderEditing()) ||
