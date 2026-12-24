@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Zustserve">
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="#ffffff" stroke="#e4e6ee" stroke-width="1.25" />
+  <g transform="translate(32 32) scale(1.1) translate(-32 -32)">
+    <path d="M12.5 13h33.5l5 6.8L39.5 37.5l-4-11 3.3-5.2H17.5z" fill="#6250da" />
+    <path d="M51.5 51H18l-5-6.8L24.5 26.5l4 11-3.3 5.2h21.3z" fill="#372584" />
+    <path d="M24.5 26.5h11l4 11h-11z" fill="#42c59f" />
+  </g>
+</svg>

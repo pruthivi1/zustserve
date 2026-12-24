@@ -86,13 +86,14 @@ svg {
   padding: 0 10px;
 }
 .logo {
-  background: var(--v);
+  background: white;
+  border: 1px solid var(--line);
   border-radius: 10px;
   height: 34px;
   width: 34px;
   display: grid;
   place-items: center;
-  color: white;
+  box-shadow: 0 1px 2px #19172e0d;
 }
 aside {
   position: fixed;

@@ -28,7 +28,7 @@ export function fixture(path) {
     const raw = [
       'From: Member <' + email + '>',
       'To: ' + sender,
-      'Subject: Re: Relaydesk mailbox check ' + ref,
+      'Subject: Re: Zustserve mailbox check ' + ref,
       'Date: ' + new Date().toUTCString(),
       'Message-ID: <demo@example.org>',
       'MIME-Version: 1.0',

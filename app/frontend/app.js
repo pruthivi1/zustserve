@@ -61,7 +61,7 @@ const esc = (v) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 const logo =
-  '<div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M3 5h18l-4 5H9l-3 4H2l6-8zm6 8h8l-5 6H5z"/></svg></span>Zustserve</div>';
+  '<div class="brand"><span class="logo"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32) scale(1.14) translate(-32 -32)"><path d="M12.5 13h33.5l5 6.8L39.5 37.5l-4-11 3.3-5.2H17.5z" fill="#6250da"/><path d="M51.5 51H18l-5-6.8L24.5 26.5l4 11-3.3 5.2h21.3z" fill="#372584"/><path d="M24.5 26.5h11l4 11h-11z" fill="#42c59f"/></g></svg></span>Zustserve</div>';
 const btn = (label, act, cls = '', icon = '', id = '') =>
   '<button type="button" class="' +
   cls +
