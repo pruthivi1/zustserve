@@ -498,7 +498,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (
       req.method === 'GET' &&
-      ['/enquiry.css', '/connector.js', '/revenue.js', '/automation.js', '/brief.js', '/quotes.js', '/quotes.css', '/pilot.js', '/sales.js', '/jobs.js', '/jobs.css', '/app.js', '/style.css', '/layout.css', '/features.css', '/features.js', '/finder.js', '/finder.css', '/email-finder.js','/email-finder.css','/verifier.js','/verifier.css','/confirmation.js','/confirmation.css'].includes(path)
+      ['/landing.css', '/landing.js', '/enquiry.css', '/connector.js', '/revenue.js', '/automation.js', '/brief.js', '/quotes.js', '/quotes.css', '/pilot.js', '/sales.js', '/jobs.js', '/jobs.css', '/app.js', '/style.css', '/layout.css', '/features.css', '/features.js', '/finder.js', '/finder.css', '/email-finder.js','/email-finder.css','/verifier.js','/verifier.css','/confirmation.js','/confirmation.css'].includes(path)
     ) {
       res.setHeader('Content-Type', path.endsWith('.js') ? 'text/javascript' : 'text/css');
       return res.end(readFileSync('app/frontend/' + path.slice(1)));

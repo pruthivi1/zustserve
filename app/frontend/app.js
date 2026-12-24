@@ -257,9 +257,12 @@ const submit = (label) => '<button class="primary">' + label + '</button>';
 const form = (act, body, id = '') =>
   '<form data-form="' + act + '" data-id="' + id + '">' + body + '<p class="err"></p></form>';
 const productHome = document.getElementById('rd-home');
+const landingHashes = new Set(['', '#top', '#problems', '#workflow', '#features', '#safety', '#teams', '#pricing', '#faq']);
 function auth() {
-  if (productHome && !location.hash && !signup) {
-    root.replaceChildren(productHome);
+  if (location.hash === '#signup') signup = true;
+  else if (location.hash === '#signin' || location.hash === '#login') signup = false;
+  if (productHome && landingHashes.has(location.hash) && !signup) {
+    if (root.firstElementChild !== productHome) root.replaceChildren(productHome);
     return;
   }
   root.innerHTML =
@@ -1526,7 +1529,7 @@ dlg.addEventListener('close', () => {
 window.onhashchange = () => {
   dlg.close();
   render();
-  window.scrollTo(0, 0);
+  if (!(!s.auth && productHome && landingHashes.has(location.hash))) window.scrollTo(0, 0);
 };
 if (location.hash.startsWith('#book-')) bookingPage();
 else
