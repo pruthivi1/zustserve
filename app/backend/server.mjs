@@ -480,6 +480,17 @@ const server = http.createServer(async (req, res) => {
       }
       return res.end();
     }
+    const pages = new Set(["/crm","/lead-generation","/email-automation","/about","/blog","/blog/pipeline-review","/blog/qualify-sales-leads","/blog/sales-follow-up-emails"]);
+    if (['GET','HEAD'].includes(req.method) && (pages.has(path) || path === '/public-pages.css')) {
+      const style = path === '/public-pages.css';
+      const data = readFileSync('app/frontend' + path + (style ? '' : '.html'));
+      res.writeHead(200, { 'Content-Type': (style ? 'text/css' : 'text/html') + '; charset=utf-8', 'Content-Length': data.length });
+      return res.end(req.method === 'HEAD' ? undefined : data);
+    }
+    if (['GET','HEAD'].includes(req.method) && path.endsWith('/') && pages.has(path.slice(0,-1))) {
+      res.writeHead(301, {Location: path.slice(0,-1)});
+      return res.end();
+    }
     const publicAssets = {
       '/': 'text/html; charset=utf-8',
       '/favicon.ico': 'image/x-icon',

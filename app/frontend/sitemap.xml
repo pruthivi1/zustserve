@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://zustserve.com/</loc></url>
+  <url><loc>https://zustserve.com/crm</loc></url>
+  <url><loc>https://zustserve.com/lead-generation</loc></url>
+  <url><loc>https://zustserve.com/email-automation</loc></url>
+  <url><loc>https://zustserve.com/about</loc></url>
+  <url><loc>https://zustserve.com/blog</loc></url>
+  <url><loc>https://zustserve.com/blog/pipeline-review</loc></url>
+  <url><loc>https://zustserve.com/blog/qualify-sales-leads</loc></url>
+  <url><loc>https://zustserve.com/blog/sales-follow-up-emails</loc></url>
 </urlset>
