@@ -260,7 +260,7 @@ const productHome = document.getElementById('rd-home');
 const landingHashes = new Set(['', '#top', '#problems', '#workflow', '#features', '#safety', '#teams', '#pricing', '#faq']);
 function auth() {
   if (location.hash === '#signup') signup = true;
-  else if (location.hash === '#signin' || location.hash === '#login') signup = false;
+  else if (landingHashes.has(location.hash) || ['#signin','#login'].includes(location.hash)) signup = false;
   if (productHome && landingHashes.has(location.hash) && !signup) {
     if (root.firstElementChild !== productHome) root.replaceChildren(productHome);
     return;
@@ -271,6 +271,10 @@ function auth() {
     '<h1>' +
     (signup ? 'Create your account' : 'Zustserve Sales CRM') +
     '</h1><p>Manage leads, email follow-ups, quotes and orders with Zustserve. Track payments and get daily sales reports.</p>' +
+    (signup && s.flags?.signup === false
+      ? '<p class="authnote">' + (s.flags.pilot
+        ? 'Registration is by invitation or approval only. Use your approved email or the address on your team invitation. Other addresses will not receive a code.'
+        : 'You need a team invitation to register.') + '</p>' : '') +
     form(
       signup ? 'signup' : 'login',
       (signup
@@ -1051,11 +1055,12 @@ async function go(a, id) {
     case 'close':
       return dlg.close();
     case 'signup':
-      signup = !signup;
-      return auth();
+      location.hash = signup ? 'signin' : 'signup';
+      return;
     case 'newAccount':
-      signup = true;
-      return api('logout');
+      await api('logout');
+      location.hash = 'signup';
+      return;
     case 'logout':
       signup = false;
       location.hash = '';
@@ -1430,7 +1435,7 @@ document.addEventListener('click', (e) => {
       .then(() => go(b.dataset.do, b.dataset.id))
       .catch(fail)
       .finally(() => {
-        if (b.tagName === 'BUTTON') b.disabled = false;
+        if (b.tagName === 'BUTTON' && !b.dataset.cooldown) b.disabled = false;
       });
     return;
   }

@@ -560,8 +560,10 @@ const server = http.createServer(async (req, res) => {
       limit('recovery:' + clientAddress(req), 15);
       const e = email(b.email);
       if (setup.pilot && a==='sendCode' && b.purpose==='signup' && !setup.owners.has(e) &&
-          !one('SELECT 1 FROM invites WHERE recipient=? AND expires>?',e,now()))
+          !one('SELECT 1 FROM invites WHERE recipient=? AND expires>?',e,now())) {
+        console.info('Account mail: signup skipped (pilot approval or active invitation required)');
         return json({notice:'If the address is eligible, check your email for an eight-digit code.'});
+      }
       if (a === 'sendCode') return json(await identity.send(e, b.purpose));
       await identity.resetAsync(e, b.code, b.password);
       return json({ notice: 'Password reset. Sign in with your new password.', reset: true });

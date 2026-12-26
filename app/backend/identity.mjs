@@ -84,7 +84,10 @@ export function createIdentity({ db, check, env, limit }) {
     const response = {
       notice: 'If the address is eligible, check your email for an eight-digit code.',
     };
-    if (purpose === 'reset' ? !account?.hash : !!account) return response;
+    if (purpose === 'reset' ? !account?.hash : !!account) {
+      console.info('Account mail: request skipped (account state does not match purpose)');
+      return response;
+    }
     const sign = purpose === 'signup';
     const key = purpose + ':' + email;
     if(pending.has(key))return response;
@@ -93,15 +96,20 @@ export function createIdentity({ db, check, env, limit }) {
       await deliver(email,sign ? 'Confirm your Zustserve email' : 'Reset your Zustserve password',
         'Your Zustserve '+(sign?'signup':'password reset')+' code is '+code+
         '. It expires in ten minutes. If you did not request this, ignore this message.');
+      console.info('Account mail: provider accepted submission');
       // A delayed reply must not re-enable a code after a reset, password change or removal.
       const latest=db.prepare('SELECT hash FROM users WHERE email=?').get(email);
       if(latest?.hash===account?.hash){
         db.prepare('INSERT OR REPLACE INTO codes VALUES(?,?,?,?,0)').run(
           email,purpose,digest(email,purpose,code),Date.now()+600000);
       }
-    } catch {
+    } catch (error) {
       // Keep the last accepted code and its original expiry and attempt count.
-      console.warn('Account email submission failed. Check sender configuration and provider status.');
+      const status = error?.status || error?.responseCode;
+      const reason = Number.isInteger(status) ? 'status ' + status :
+        ['EAUTH','ETIMEDOUT','ECONNECTION','EDNS','ESOCKET'].includes(error?.code)
+          ? error.code : 'check provider and code storage';
+      console.warn('Account email submission failed. ' + reason);
     } finally {
       pending.delete(key);
     }

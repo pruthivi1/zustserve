@@ -3,7 +3,8 @@ import {randomUUID} from 'node:crypto';
 
 const address=/^[^\s@,;:<>"]+@[^\s@,;:<>"]+\.[^\s@,;:<>"]+$/;
 export async function resendReceipt(response){
-  const id=response.ok && (await response.json())?.id;
+  if (!response.ok) throw Object.assign(Error('Email submission failed'), {status:response.status});
+  const id=(await response.json())?.id;
   if(typeof id!=='string'||!id.trim())throw Error('Email submission not confirmed');
   return id;
 }

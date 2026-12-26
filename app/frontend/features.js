@@ -189,10 +189,36 @@ async function sendCode(purpose) {
   try{
     const data = await postData('sendCode', { email, purpose });
     if(!button.isConnected || addr.value!==email)return;
-    notice.textContent=data.notice+' Check spam too. If a resend fails, your previous unexpired code still works.';
+    notice.textContent = data.notice + ' Codes expire after 10 minutes. Check spam. ' +
+      (purpose === 'reset' ? 'Use the address you registered with.' :
+        'Already registered? Sign in or reset your password.');
+    const until = Date.now() + 60000;
+    button.dataset.cooldown = 'true';
+    const clear = () => {
+      clearInterval(timer);
+      addr.removeEventListener('input', changed);
+      delete button.dataset.cooldown;
+      button.disabled = false;
+      button.textContent = 'Send again';
+    };
+    const changed = () => {
+      if (addr.value.trim().toLowerCase() === email.trim().toLowerCase()) return;
+      clear();
+      notice.textContent = '';
+      form.elements.code.value = '';
+      button.textContent = 'Send code';
+    };
+    const tick = () => {
+      const seconds = Math.ceil((until - Date.now()) / 1000);
+      if (!button.isConnected || seconds <= 0) return clear();
+      button.textContent = 'Resend in ' + seconds + 's';
+    };
+    const timer = setInterval(tick, 1000);
+    addr.addEventListener('input', changed);
+    tick();
     form.elements.code.focus();
   }finally{
-    button.textContent='Send again';
+    if (!button.dataset.cooldown) button.textContent='Send again';
   }
 }
 async function postData(action, obj) {
