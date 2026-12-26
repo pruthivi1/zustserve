@@ -47,7 +47,18 @@ export function accountMailer(env){
     if(!address.test(email))throw Error('Invalid recipient');
     const message={from,to:[email],subject,text};
     if(transport){
-      const result=await transport.sendMail({...message,envelope:{from,to:[email]}});
+      const submit=()=>transport.sendMail({...message,envelope:{from,to:[email]}});
+      let result;
+      try {
+        result=await submit();
+      } catch (error) {
+        // Only retry explicit temporary SMTP rejections. A timeout after DATA
+        // can mean the original email was already accepted.
+        const status=error?.responseCode;
+        if (!Number.isInteger(status) || status<400 || status>=500 || error.code==='EAUTH') throw error;
+        await new Promise(resolve=>setTimeout(resolve,1500));
+        result=await submit();
+      }
       if(result.accepted?.length!==1 || result.rejected?.length || !/^2\d\d/.test(result.response))
         throw Error('SMTP submission not accepted');
       return;

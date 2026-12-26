@@ -570,10 +570,16 @@ const server = http.createServer(async (req, res) => {
     if (a === 'sendCode' || a === 'resetPassword') {
       limit('recovery:' + clientAddress(req), 15);
       const e = email(b.email);
-      if (setup.pilot && a==='sendCode' && b.purpose==='signup' && !setup.owners.has(e) &&
+      if (setup.pilot && a==='sendCode' && b.purpose==='signup') {
+        // Keep registration status private, including for addresses outside the pilot.
+        const notice='Only approved workspace owners and invited team members can receive a signup code. If you need access, ask the workspace owner for an invitation or contact support for approval.';
+        if (!setup.owners.has(e) &&
           !one('SELECT 1 FROM invites WHERE recipient=? AND expires>?',e,now())) {
-        console.info('Account mail: signup skipped (pilot approval or active invitation required)');
-        return json({notice:'If the address is eligible, check your email for an eight-digit code.'});
+          console.info('Account mail: signup skipped (pilot approval or active invitation required)');
+        } else {
+          await identity.send(e, b.purpose);
+        }
+        return json({notice});
       }
       if (a === 'sendCode') return json(await identity.send(e, b.purpose));
       await identity.resetAsync(e, b.code, b.password);

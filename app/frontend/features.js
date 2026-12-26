@@ -189,7 +189,7 @@ async function sendCode(purpose) {
   try{
     const data = await postData('sendCode', { email, purpose });
     if(!button.isConnected || addr.value!==email)return;
-    notice.textContent = data.notice + ' Codes expire after 10 minutes. Check spam. ' +
+    notice.textContent = data.notice + ' Codes expire after 10 minutes. Check spam. If a resend fails, your previous unexpired code still works. ' +
       (purpose === 'reset' ? 'Use the address you registered with.' :
         'Already registered? Sign in or reset your password.');
     const until = Date.now() + 60000;

@@ -69,3 +69,29 @@ try{
   assert(matches('replacement-pass',db.prepare('SELECT hash FROM users').get().hash));
   console.log('PASS account mail acceptance, failed resend, privacy, expiry, attempt limit, rollback, delayed replies and session revocation');
 }finally{globalThis.fetch=original;db.close();}
+
+// Model Gmail responses locally. No connection to a real inbox.
+const {default:nodemailer}=await import('nodemailer');
+
+const originalTransport=nodemailer.createTransport;
+try {
+  let tries=0, failure;
+  nodemailer.createTransport=()=>({async sendMail(msg){
+    tries++;
+    assert.equal(msg.text,'fixture');
+    if (tries===1 || failure.always) throw failure;
+    return {accepted:[email],rejected:[],response:'250 ok'};
+  }});
+  const smtp=accountMailer({AUTH_MAIL_PROVIDER:'smtp',AUTH_FROM:'accounts@example.org',
+    AUTH_SMTP_HOST:'smtp.example.org',AUTH_SMTP_USER:'fixture',AUTH_SMTP_PASS:'fixture'});
+  const submit=()=>smtp(email,'Test','fixture');
+  failure={responseCode:451};
+  await submit();
+  assert.equal(tries,2);
+  for (failure of [{responseCode:550},{code:'ETIMEDOUT'},{code:'EAUTH',responseCode:454},{responseCode:421,always:true}]) {
+    tries=0;
+    await assert.rejects(submit(),err=>err===failure);
+    assert.equal(tries,failure.always?2:1);
+  }
+  console.log('PASS SMTP temporary rejection retry, permanent rejection, timeout and authentication handling');
+} finally {nodemailer.createTransport=originalTransport;}

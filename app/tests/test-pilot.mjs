@@ -59,7 +59,12 @@ try{
   await Promise.race([once(proc.stdout,'data'),once(proc,'exit').then(()=>{throw Error('Pilot startup failed');})]);
   await owner('demo',{},true);
   await owner('signup',{email:'stranger@example.org',password},true);
-  const first=await register(owner,'owner@example.org');
+  const skipped=await owner('sendCode',{email:'stranger@example.org',purpose:'signup'});
+  assert.match(skipped.notice,/approved workspace owners/);
+  assert(!readdirSync(dir).includes('pin'));
+  const approved=await owner('sendCode',{email:'owner@example.org',purpose:'signup'});
+  assert.deepEqual(approved,skipped);
+  const first=await owner('signup',{email:'owner@example.org',password,code:readFileSync(join(dir,'pin'),'utf8')});
   assert(first.owner && first.pilotStatus.pilot);
   await owner('invite',{},true);
   const recipient='member@example.org';
