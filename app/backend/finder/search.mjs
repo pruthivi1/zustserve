@@ -164,7 +164,7 @@ export async function searchBusinesses(b, env, check) {
         title,
         limit,
         'OpenStreetMap · Karnataka · ' + snapshot.date,
-        check,
+        check, b.order === 'contacts',
       );
     }
     if (inBangalore(c) || c.region === 'Karnataka') {
@@ -246,10 +246,10 @@ export async function searchBusinesses(b, env, check) {
         (nameSearchAvailable(env) ? ' or try Search by name.' : '.'),
     );
   }
-  return mapList(elements, c, radius, name, title, limit, 'OpenStreetMap', check);
+  return mapList(elements, c, radius, name, title, limit, 'OpenStreetMap', check, b.order === 'contacts');
 }
 
-function mapList(elements, c, radius, name, title, limit, source, check) {
+function mapList(elements, c, radius, name, title, limit, source, check, contactsFirst = false) {
   const input = [];
   for (const e of elements) {
     const t = e.tags || {};
@@ -286,9 +286,18 @@ function mapList(elements, c, radius, name, title, limit, source, check) {
     input.some((x) => x.company),
     'No named businesses found inside this radius. Try another locality, a wider radius or another category.',
   );
-  input.sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity));
+  // Rank before truncating. Reuse the same validation as the import path.
+  if (contactsFirst) {
+    for (const row of input) {
+      const contact = make(row);
+      row.priority = contact.email ? 3 : contact.phone ? 2 : contact.website ? 1 : 0;
+    }
+  }
+  input.sort((a, b) => (contactsFirst && b.priority - a.priority) ||
+    (a.km ?? Infinity) - (b.km ?? Infinity));
   const list = batch(input.slice(0, limit), `${title} · ${c.label} · ${radius} km`, source, limit);
   list.center = { label: c.label, lat: c.lat, lon: c.lon };
+  if (contactsFirst) list.contactsFirst = true;
   list.matches = input.length;
   list.more = Math.max(0, input.length - limit);
   list.skipped = 0;

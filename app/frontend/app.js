@@ -111,7 +111,7 @@ const who = (p) =>
   esc(p.company) +
   '</small></div></div>';
 const money = (v) =>
-    v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+    v.toLocaleString(s.pipelineCurrency === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: s.pipelineCurrency || 'USD', maximumFractionDigits: 0 }),
   date = (t) =>
     new Date(t).toLocaleString('en-US', {
       month: 'short',
@@ -262,6 +262,12 @@ function auth() {
   if (location.hash === '#signup') signup = true;
   else if (landingHashes.has(location.hash) || ['#signin','#login'].includes(location.hash)) signup = false;
   if (productHome && landingHashes.has(location.hash) && !signup) {
+    const trialOffer = productHome.querySelector('#trial-offer');
+    if (trialOffer) trialOffer.textContent = s.flags?.trialDays
+      ? 'New workspaces get a ' + s.flags.trialDays + '-day free trial with up to 5,000 contacts. Afterward the Free plan has a 100-contact limit. No automatic charge.'
+      : '';
+    if (s.flags?.pilot) for (const link of productHome.querySelectorAll('a[href="#signup"]'))
+      link.textContent = 'Register with approval';
     if (root.firstElementChild !== productHome) root.replaceChildren(productHome);
     return;
   }
@@ -292,6 +298,7 @@ function auth() {
         (signup && s.flags?.verification ? verificationForm('signup') : '') +
         submit(signup ? 'Create account' : 'Sign in'),
     ) +
+    '<p><a href="/support">Access and support</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>' +
     (!signup && s.flags?.recovery ? btn('Forgot password?', 'recover', 'link') : '') +
     btn(
       signup
@@ -390,7 +397,7 @@ function render() {
     '<div class="cut push">' +
     esc(s.demo ? 'Alex Morgan' : s.email) +
     '<br><small style="margin:0;letter-spacing:0">' +
-    (s.demo ? 'Sample workspace' : s.pro ? 'Pro workspace' : 'Free workspace') +
+    (s.demo ? 'Sample workspace' : s.trialActive ? 'Trial · ' + Math.max(0, Math.ceil((s.trialEndsAt - Date.now()) / 86400000)) + ' days left' : s.pro ? 'Pro workspace' : 'Free workspace') +
     '</small></div>' +
     btn('', 'logout', 'ghost', 'logout') +
     '</div></aside><div class="menu-shade" hidden></div><main><header>' +
@@ -862,8 +869,12 @@ const views = {
       ? '<div class="bubble">Single use · expires in 24 hours<br>' + s.invite + '</div>'
       : '') +
     '</section><section><h2>' +
-    (s.demo ? 'Sample' : s.pro ? 'Pro' : 'Free') +
-    ' plan</h2><p>' +
+    (s.demo ? 'Sample' : s.trialActive ? 'Trial' : s.pro ? 'Pro' : 'Free') +
+    ' plan</h2>' +
+    (s.trialActive ? '<p>Trial ends ' + esc(new Date(s.trialEndsAt).toLocaleString()) +
+      '. No automatic charge. Your contacts stay available. The Free plan allows up to 100 contacts for new additions.</p>' :
+      s.trialEndsAt && !s.paid ? '<p>Trial ended. Your saved contacts remain available.</p>' : '') +
+    '<p>' +
     people.length +
     ' / ' +
     (s.pro ? 5000 : 100) +
@@ -877,7 +888,7 @@ const views = {
     (s.demo
       ? btn('Create account', 'newAccount', 'link')
       : s.billing && s.owner
-        ? btn(s.pro ? 'Manage subscription' : 'Upgrade to Pro', 'billing', 'link')
+        ? btn(s.paid ? 'Manage subscription' : 'Upgrade to Pro', 'billing', 'link')
         : '<p>Billing unavailable</p>') +
     '</section></div></div>',
 };
@@ -1196,7 +1207,7 @@ async function go(a, id) {
               stages.map((x) => [x, x]),
               p.stage,
             ) +
-            field('Deal value (USD)', 'value', p.value, 'number', 'min="0"') +
+            field('Deal value (' + (s.pipelineCurrency || 'USD') + ')', 'value', p.value, 'number', 'min="0"') +
             field('Next step', 'next', p.next, 'text', '') +
             field(
               'Meeting time (30 minutes)',
