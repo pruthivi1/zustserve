@@ -75,6 +75,7 @@ function finderView() {
       [10, 25, 50, 100].map((n) => [String(n), String(n)]),
       p.count || '25',
     )}
+    ${select('Sort results', 'order', [['contacts','Contacts first'],['distance','Nearest first']], p.order || 'contacts')}
     <button class="primary" ${s.demo ? 'disabled' : ''}>${ic('search', 17)} Find businesses</button>
     <label class="lf-tag" ${p.category === 'Custom tag' ? '' : 'hidden'}>OpenStreetMap tag<input name="tag" placeholder="shop=furniture" value="${esc(p.tag)}"></label>
   </form>`;
@@ -115,7 +116,7 @@ function finderEmpty() {
 function leadState(row) {
   if (!row.email) {
     const key=v=>String(v||'').replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
-    if(!/^\+?[\d ().-]+$/.test(row.phone||'') || !/^\d{7,15}$/.test(key(row.phone))) return 'Missing email';
+    if(!/^\+?[\d ().-]+$/.test(row.phone||'') || !/^\d{7,15}$/.test(key(row.phone))) return 'Needs contact details';
     const match=people.find(x=>key(x.phone)===key(row.phone));
     return match ? (match.blocked?'Suppressed':'In Prospects') : 'Ready to add';
   }
@@ -148,7 +149,7 @@ function finderList(list) {
       )
       .join('')}</select>
     ${btn('Clear list', 'leadClear', 'link')}</div></div>
-    ${list.center?`<div class="lf-mapinfo"><span>${esc(list.source)} · Default order by distance${list.more?' · '+list.more+' other matches':''}</span><a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=${Number(list.center.lat)}&mlon=${Number(list.center.lon)}#map=15/${Number(list.center.lat)}/${Number(list.center.lon)}">View search center ↗</a></div>`:''}
+    ${list.center?`<div class="lf-mapinfo"><span>${esc(list.source)} · ${list.contactsFirst ? 'Email, phone, website, then distance' : 'Default order by distance'}${list.more?' · '+list.more+' other matches':''}</span><a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=${Number(list.center.lat)}&mlon=${Number(list.center.lon)}#map=15/${Number(list.center.lat)}/${Number(list.center.lon)}">View search center ↗</a></div>`:''}
     <div id="lfToolbar">${finderTools()}</div><div id="lfRows">${finderRows()}</div>
     <div class="lf-credit">${esc(list.source)} · ${new Date(list.at).toLocaleDateString()} · Email addresses are unverified until checked separately.</div>
   </section>`;
@@ -202,7 +203,7 @@ function finderRows() {
       <td><input type="checkbox" class="lf-check" aria-label="Select ${esc(r.company)}" data-key="${r.id}" ${lf.checked.has(r.id) ? 'checked' : ''}></td>
       <td><button class="lf-company" data-do="leadEdit" data-id="${r.id}">${esc(r.company)}</button><small>${esc([r.industry, r.address, r.near?'Near '+r.near:''].filter(Boolean).join(' · '))}</small>${Number.isFinite(r.meters)?'<small class="lf-dist">'+(r.meters<1000?r.meters+' m':(r.meters/1000).toFixed(2)+' km')+' from center'+(r.osm?' · '+osmLink(r):'')+'</small>':''}${siteLink(r)}</td>
       <td>${esc(r.email || '—')}${r.emails.length > 1 ? ' <small>+' + (r.emails.length - 1) + ' more in Review</small>' : ''}<small>${esc(r.phone)}</small>${evSummary(r.email)}</td>
-      <td><span class="pill ${state === 'Ready to add' ? 'good' : state === 'Missing email' ? 'warm' : ''}">${state}</span><small>${esc(r.siteStatus)}</small></td>
+      <td><span class="pill ${state === 'Ready to add' ? 'good' : state === 'Needs contact details' ? 'warm' : ''}">${state}</span><small>${esc(r.siteStatus)}</small></td>
       <td>${r.insight?btn(r.insight.score+'/100','leadEvidence','link','',r.id):'—'}<small>${esc(r.decision||r.insight?.reasons[0]?.label||'')}</small>${r.ai ? `<small title="${esc(r.ai.reason)}">AI ${r.ai.score}/100</small>` : ''}</td>
       <td>${btn('Review', 'leadEdit', 'link', '', r.id)}</td>
     </tr>`;

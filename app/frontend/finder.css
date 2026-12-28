@@ -22,7 +22,7 @@ aside > *:not(.push) {
   grid-template-columns: minmax(145px, 1.15fr) minmax(210px, 1.75fr) minmax(90px, 0.68fr) minmax(
       82px,
       0.6fr
-    ) auto;
+    ) minmax(130px, 1fr) auto;
   align-items: end;
   gap: 13px;
 }
@@ -215,7 +215,7 @@ aside > *:not(.push) {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-@media (max-width: 1150px) {
+@media (max-width: 1250px) {
   .lf-query {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

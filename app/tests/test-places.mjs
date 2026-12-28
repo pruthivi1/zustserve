@@ -67,6 +67,15 @@ globalThis.fetch = async () => {
 const search = (city, options = {}, env = {}) =>
   searchBusinesses({ city, category: 'Dentists', radius: 5, count: 25, ...options }, env, check);
 try {
+  const clothing = {category:'Clothing',radius:5,count:25};
+  const nearest = await search('Koramangala', clothing);
+  const ranked = await search('Koramangala', {...clothing,order:'contacts'});
+  const reachable = list => list.rows.filter(row => row.email || row.phone).length;
+  assert.ok(reachable(ranked) >= reachable(nearest));
+  assert.ok(reachable(ranked) > 0);
+  assert.equal(ranked.contactsFirst,true);
+  assert.equal(ranked.rows.length,25);
+  assert.equal(ranked.matches,nearest.matches);
   const a = await search('Bangalore'),
     b = await search('Bengaluru');
   assert.deepEqual(

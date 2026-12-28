@@ -74,7 +74,7 @@ async function start() {
   server = spawn(process.execPath, ['--import', pathToFileURL(fixture).href, fileURLToPath(new URL('../backend/server.mjs', import.meta.url))], {
     env: {
       SystemRoot: process.env.SystemRoot,
-      PORT: '43183',
+      PORT: '43183', ENABLE_WHATSAPP: 'true',
       DATA_DIR: dir,
       CONNECTIONS_FILE: file,
     },

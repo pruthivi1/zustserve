@@ -34,7 +34,7 @@ function jobsView(){
         '<div>'+(j.amount?jobMoney(j.amount):'')+'<small>'+esc(j.ref)+'</small></div>'+
         '<div class="actions">'+btn('Open','jobEdit','','',j.id)+(j.stage==='Won'?btn('Order','orderEdit','','',j.id):'')+quoteJobButton(j,p)+btn('Contact','person','link','',p.id)+'</div></div>';
     }).join(''):'<div class="empty"><h3>'+(jobs.length?'No jobs in this view':'Start with a customer waiting for a quote')+'</h3><p>'+(jobs.length?'Try another filter.':'Add a prospect with a phone or email, then create a job with a next action.')+'</p></div>')+
-    jobWeek(jobs)+'<p>Job totals are in INR and separate from the original USD pipeline. No messages are sent by these tasks.</p></section>';
+    jobWeek(jobs)+'<p>Job totals are in INR and separate from the deal pipeline. No messages are sent by these tasks.</p></section>';
 }
 function jobContact(p){
   const jobs=(s.jobs||[]).filter(j=>j.pid===p.id);

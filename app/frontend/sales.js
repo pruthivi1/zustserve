@@ -11,7 +11,7 @@ function revenueView(){
     const value=Math.round(Number(j.amount)*100);
     paise+=value; g.value+=value; g.count++; groups.set(source,g);
   }
-  return '<section class="jobs"><div class="head"><div><h2>Booked orders</h2><p>Won jobs in INR · excludes quotes and the USD pipeline</p></div><div class="actions">'+
+  return '<section class="jobs"><div class="head"><div><h2>Booked orders</h2><p>Won jobs in INR · excludes quotes and the separate deal pipeline</p></div><div class="actions">'+
     ['all','month'].map(k=>btn(k==='all'?'All time':'This month','salesPeriod',k===revenueScope?'primary':'','',k)).join('')+'</div></div>'+
     '<div class="jobStats">'+[['Order value',jobMoney(paise/100)],['Orders',wins.length],['Average order',wins.length?jobMoney(paise/100/wins.length):'—'],['Buyers',new Set(wins.map(j=>j.pid)).size]]
     .map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'+
@@ -35,7 +35,7 @@ function reorderList(jobs,today){
       btn('Edit reminder','jobEdit','link','',j.id)+btn('Start repeat job','salesRepeat','','',j.id)+'</div>').join('')+'</section>';
 }
 function waTools(p){
-  if(s.demo||!p.phone||p.blocked)return '';
+  if(!s.whatsappEnabled||s.demo||!p.phone||p.blocked)return '';
   return '<div class="actions">'+(p.waConsent?
     btn('WhatsApp draft','salesCompose','','',p.id)+(s.owner?btn('Remove WhatsApp permission','salesRevoke','link','',p.id):''):
     s.owner?btn('Record WhatsApp opt-in','salesConsent','link','',p.id):'')+'</div>';
@@ -103,7 +103,7 @@ async function salesActionUI(action,id){
 }
 
 function whatsAppInbox(){
-  if(!s.waConnected && !s.waMessages?.length)return '';
+  if(!s.whatsappEnabled || (!s.waConnected && !s.waMessages?.length))return '';
   return '<section class="market"><h2>WhatsApp replies</h2><p>Known buyers · Incoming text only. Replies open separately in WhatsApp.</p>'+
     ((s.waMessages||[]).map(m=>{
       const p=by[m.pid];

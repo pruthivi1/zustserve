@@ -15,6 +15,9 @@ services:
         max-file: "5"
     environment:
       NODE_ENV: production
+      SUPPORT_EMAIL: "${SUPPORT_EMAIL:-}"
+      TRIAL_DAYS: "${TRIAL_DAYS:-30}"
+      ENABLE_WHATSAPP: "false"
       CLIENT_PILOT: "true"
       AUTO_BACKUP: "true"
       ALLOW_SIGNUPS: "false"

@@ -12,7 +12,7 @@
   "name": "relaydesk",
   "private": true,
   "scripts": {
-    "test:release": "npm test && node tests/test-release.mjs && node tests/test-daily-report.mjs && node tests/check-capacity.mjs",
+    "test:release": "npm test && node tests/test-launch.mjs && node tests/test-release.mjs && node tests/test-daily-report.mjs && node tests/check-capacity.mjs",
     "preflight:production": "node scripts/preflight.mjs --production",
     "preflight": "node --env-file-if-exists=../config/.env scripts/preflight.mjs",
     "restore": "node scripts/restore.mjs",

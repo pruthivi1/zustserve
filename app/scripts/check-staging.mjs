@@ -6,7 +6,7 @@ for(const path of ['/health','/ready']){
 }
 const page=await fetch(origin);
 assert.equal(page.status,200);
-assert.match(await page.text(),/Relaydesk/i);
+assert.match(await page.text(),/<title>[^<]*Zustserve/i);
 const state=await fetch(origin+'/api',{method:'POST',headers:{origin,'content-type':'application/json'},
   body:JSON.stringify({action:'state'})}).then(r=>r.json());
 assert.equal(state.auth,false);

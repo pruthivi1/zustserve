@@ -47,6 +47,10 @@ const E = process.env,
   origin = E.ORIGIN || 'http://127.0.0.1:' + port;
 import {deployment,configureInvites,startSnapshots} from './pilot.mjs';
 const setup=deployment(E);
+const trialDays = Number(E.TRIAL_DAYS ?? (setup.pilot ? 30 : 0));
+if (!Number.isInteger(trialDays) || trialDays < 0 || trialDays > 90)
+  throw Error('TRIAL_DAYS must be an integer from 0 to 90');
+const whatsappEnabled = E.ENABLE_WHATSAPP === 'true';
 if((setup.pilot || setup.production) && setup.issues.length)throw Error(setup.issues.join('\n'));
 mkdirSync(E.DATA_DIR || 'data', { recursive: true });
 const db = new DatabaseSync((E.DATA_DIR || 'data') + '/relay.db');
@@ -78,6 +82,8 @@ function space(name, demo = false) {
   return {
     name,
     demo,
+    pipelineCurrency: 'INR',
+    ...(!demo && trialDays ? {trialEndsAt: now() + trialDays * day} : {}),
     paused: false,
     cap: 40,
     people: [],
@@ -402,7 +408,10 @@ const audit = {
   changePassword: 'Password changed',
 };
 const receiveWhatsApp=createWhatsApp(connections,load,save,check);
-const flags={...identity.flags,pilot:setup.pilot};
+const flags={...identity.flags,pilot:setup.pilot,trialDays};
+const supportEmail = E.SUPPORT_EMAIL?.trim() || '';
+if (supportEmail && !/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(supportEmail))
+  throw Error('Set SUPPORT_EMAIL to a public support mailbox');
 const server = http.createServer(async (req, res) => {
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -426,7 +435,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(301, { Location: '/' });
       return res.end();
     }
-    if(path.startsWith('/whatsapp/'))return await receiveWhatsApp(req,res,path.slice(10));
+    if(path.startsWith('/whatsapp/'))return whatsappEnabled ? await receiveWhatsApp(req,res,path.slice(10)) : json({error:'Not found'},404);
     if(path==='/ready' && req.method==='GET'){
       const backup=snapshotStatus();
       const ok=!!one('SELECT 1') && (!backup.enabled || (!backup.failed && !!backup.last && Date.now()-backup.last<=26*3600000));
@@ -480,10 +489,13 @@ const server = http.createServer(async (req, res) => {
       }
       return res.end();
     }
-    const pages = new Set(["/crm","/lead-generation","/email-automation","/about","/blog","/blog/pipeline-review","/blog/qualify-sales-leads","/blog/sales-follow-up-emails"]);
+    const pages = new Set(["/privacy","/terms","/support","/crm","/lead-generation","/email-automation","/about","/blog","/blog/pipeline-review","/blog/qualify-sales-leads","/blog/sales-follow-up-emails"]);
     if (['GET','HEAD'].includes(req.method) && (pages.has(path) || path === '/public-pages.css')) {
       const style = path === '/public-pages.css';
-      const data = readFileSync('app/frontend' + path + (style ? '' : '.html'));
+      let data = readFileSync('app/frontend' + path + (style ? '' : '.html'));
+      if (path === '/support' && supportEmail)
+        data = Buffer.from(data.toString().replace('<!-- support -->',
+          '<p>Email <a href="mailto:' + supportEmail + '">' + supportEmail + '</a> for help or pilot access.</p>'));
       res.writeHead(200, { 'Content-Type': (style ? 'text/css' : 'text/html') + '; charset=utf-8', 'Content-Length': data.length });
       return res.end(req.method === 'HEAD' ? undefined : data);
     }
@@ -669,7 +681,10 @@ const server = http.createServer(async (req, res) => {
       conn = provider(id);
     let s = load(id);
     const info = one('SELECT customer,paid FROM spaces WHERE id=?', id),
-      pro = !!info.paid || s.demo;
+      trialActive = !info.paid && !s.demo && Number(s.trialEndsAt) > now(),
+      pro = !!info.paid || s.demo || trialActive;
+    if (!whatsappEnabled && ['waPermission','waDraft'].includes(a))
+      return json({error:'WhatsApp is disabled'},403);
     if (['mailboxStart', 'mailboxConfirm', 'mailboxRemove'].includes(a))
       return json(await confirmMailbox({ b, s, id, user }));
     if (['verifyBatch','removeVerification'].includes(a)) return json(await verifier({b,s,id,user}));
@@ -743,7 +758,7 @@ const server = http.createServer(async (req, res) => {
           limit('sales-export:'+id,3);
           log(s,'Sales records exported','',user.email);
           save(id,s);
-          return json({rev:s.rev,workspace:s.name,exported:new Date().toISOString(),contacts:s.people,jobs:s.jobs||[],quotes:s.quotes||[],jobCurrency:'INR',pipelineCurrency:'USD'});
+          return json({rev:s.rev,workspace:s.name,exported:new Date().toISOString(),contacts:s.people,jobs:s.jobs||[],quotes:s.quotes||[],jobCurrency:'INR',pipelineCurrency:s.pipelineCurrency || 'USD'});
         case 'businessExport': {
           check(user.owner && !s.demo,'Workspace owner required');
           limit('business-export:'+id,3);
@@ -1263,7 +1278,7 @@ const server = http.createServer(async (req, res) => {
               workspace: id,
               customer: info.customer,
               email: user.email,
-              paid: pro,
+              paid: !!info.paid,
               price: E.STRIPE_PRICE,
               origin,
             },
@@ -1310,7 +1325,11 @@ const server = http.createServer(async (req, res) => {
       automation:s.automation?{...s.automation,skipped:undefined,work:s.automation.work?{...s.automation.work,rows:undefined,attempted:undefined}:undefined}:undefined,
       enquiries:user.owner?s.enquiries:undefined,
       resolvedQueries:undefined,
-      waConnected:!!conn.waPhoneId && !s.demo,
+      whatsappEnabled,
+      trialActive,
+      paid:!!info.paid,
+      pipelineCurrency:s.pipelineCurrency || 'USD',
+      waConnected:whatsappEnabled && !!conn.waPhoneId && !s.demo,
       indiaReady:!!conn.indiaKey && !s.demo && !!user.owner,
       ...result,
       context:hash('browser-context:'+key),

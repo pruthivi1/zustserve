@@ -18,6 +18,7 @@ export function preferences(s,b,check){
   check(city&&category&&(category!=='Custom tag'||tag),'Enter a location and business type first.');
   check(['1','3','5','10','20'].includes(b.radius)&&['10','25','50','100'].includes(b.count),'Check radius and result count.');
   const params={city,category,tag:category==='Custom tag'?tag:'',radius:b.radius,count:b.count};
+  if (b.order === 'contacts' || b.order === 'distance') params.order = b.order;
   check(!saved.some(x=>JSON.stringify(x.params)===JSON.stringify(params)),'Search already saved.');
   check(saved.length<12,'Remove a saved search first. The limit is 12.');
   saved.unshift({id:randomUUID(),params});

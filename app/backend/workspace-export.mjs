@@ -11,7 +11,7 @@ export function businessExport(s){
   return {
     format:'relaydesk-business-records',version:1,exported:new Date().toISOString(),
     workspace:{name:s.name,offer:s.offer,address:s.address},
-    currency:{salesJobs:'INR',contactPipeline:'USD'},
+    currency:{salesJobs:'INR',contactPipeline:s.pipelineCurrency || 'USD'},
     contacts:s.people||[],jobs:s.jobs||[],quotes:s.quotes||[],campaigns:s.campaigns||[],
     messages,whatsappMessages:s.waMessages||[],enquiries:s.enquiries||[],
     finder:s.finder||null,finds:s.emailFinds||[],verifications:s.verifications||[],
