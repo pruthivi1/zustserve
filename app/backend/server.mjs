@@ -63,6 +63,11 @@ db.exec(
 configureInvites(db);
 import {initPayments,currentPayment,plans} from './upi.mjs';
 initPayments(db);
+db.exec('CREATE TABLE IF NOT EXISTS conversion_counts(day TEXT,event TEXT,total INTEGER,PRIMARY KEY(day,event))');
+function countEvent(kind) {
+  const today = new Date(Date.now()+19800000).toISOString().slice(0,10);
+  run('INSERT INTO conversion_counts VALUES(?,?,1) ON CONFLICT(day,event) DO UPDATE SET total=total+1',today,kind);
+}
 const upi=E.UPI_ID?.trim() || '';
 if(upi && (!/^[a-zA-Z0-9._-]{2,128}@[a-zA-Z0-9]{2,64}$/.test(upi) || !E.SUPPORT_EMAIL?.trim() || E.STRIPE_SECRET))
   throw Error('Manual UPI requires a valid UPI_ID, SUPPORT_EMAIL and disabled Stripe checkout');
@@ -434,6 +439,9 @@ const audit = {
   changePassword: 'Password changed',
 };
 const receiveWhatsApp=createWhatsApp(connections,load,save,check);
+// Keep the original cascade order while avoiding ten separate blocking requests.
+const workspaceCss = Buffer.from(["style.css","layout.css","landing.css","features.css","finder.css","email-finder.css","verifier.css","confirmation.css","jobs.css","quotes.css"]
+  .map(name=>readFileSync('app/frontend/'+name,'utf8')).join('\n'));
 const flags={...identity.flags,pilot:setup.pilot,get trialDays(){return offerDays(now())}};
 const supportEmail = E.SUPPORT_EMAIL?.trim() || '';
 if (supportEmail && !/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(supportEmail))
@@ -457,6 +465,13 @@ const server = http.createServer(async (req, res) => {
   }
   try {
     const path = req.url.split('?')[0];
+    if (req.method === 'POST' && ['/events/trial_click','/events/demo_click'].includes(path)) {
+      if (req.headers.origin !== origin) return json({error:'Forbidden'},403);
+      limit('event:'+clientAddress(req),30);
+      countEvent(path.slice(8));
+      res.writeHead(204);
+      return res.end();
+    }
     if (['GET', 'HEAD'].includes(req.method) && ['/login', '/login/', '/index.html'].includes(path)) {
       res.writeHead(301, { Location: '/' });
       return res.end();
@@ -515,13 +530,16 @@ const server = http.createServer(async (req, res) => {
       }
       return res.end();
     }
-    const pages = new Set(["/privacy","/terms","/support","/crm","/lead-generation","/email-automation","/about","/blog","/blog/pipeline-review","/blog/qualify-sales-leads","/blog/sales-follow-up-emails"]);
+    const pages = new Set(["/privacy","/terms","/support","/crm","/lead-generation","/email-automation","/about","/blog","/blog/pipeline-review","/blog/qualify-sales-leads","/blog/sales-follow-up-emails","/pricing","/quotation-management","/follow-up-management","/order-management","/crm-for-distributors","/crm-for-wholesalers","/crm-for-manufacturers","/alternatives-to-excel","/blog/manage-business-enquiries","/blog/avoid-missed-follow-ups","/blog/track-quotes-and-payments","/blog/distributor-sales-review","/blog/excel-vs-crm","/blog/wholesale-repeat-orders","/blog/indiamart-leads","/blog/small-team-sales-pipeline"]);
     if (['GET','HEAD'].includes(req.method) && (pages.has(path) || path === '/public-pages.css')) {
       const style = path === '/public-pages.css';
       let data = readFileSync('app/frontend' + path + (style ? '' : '.html'));
+      if (path === '/pricing')
+        data = Buffer.from(data.toString().replace('<!-- offer -->',
+          offerDays(now()) ? '<strong>New workspaces today get ' + offerDays(now()) + ' days free.</strong> ' : ''));
       if (path === '/support' && supportEmail)
         data = Buffer.from(data.toString().replace('<!-- support -->',
-          '<p>Email <a href="mailto:' + supportEmail + '">' + supportEmail + '</a> for help or pilot access.</p>'));
+          '<p><a class="action" href="mailto:' + supportEmail + '?subject=Zustserve%20demo">Email a demo request</a></p><p>Support email: ' + supportEmail + '</p>'));
       res.writeHead(200, { 'Content-Type': (style ? 'text/css' : 'text/html') + '; charset=utf-8', 'Content-Length': data.length });
       return res.end(req.method === 'HEAD' ? undefined : data);
     }
@@ -529,8 +547,14 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(301, {Location: path.slice(0,-1)});
       return res.end();
     }
+    if (path === '/workspace.css' && ['GET','HEAD'].includes(req.method)) {
+      res.writeHead(200, {'Content-Type':'text/css; charset=utf-8','Content-Length':workspaceCss.length});
+      return res.end(req.method === 'HEAD' ? undefined : workspaceCss);
+    }
     const publicAssets = {
       '/': 'text/html; charset=utf-8',
+      '/zustserve-logo.svg': 'image/svg+xml',
+      '/conversion.js': 'text/javascript; charset=utf-8',
       '/favicon.ico': 'image/x-icon',
       '/zustserve-icon.png': 'image/png',
       '/zustserve-sales.png': 'image/png',
@@ -551,6 +575,10 @@ const server = http.createServer(async (req, res) => {
     ) {
       res.setHeader('Content-Type', path.endsWith('.js') ? 'text/javascript' : 'text/css');
       return res.end(readFileSync('app/frontend/' + path.slice(1)));
+    }
+    if (['GET','HEAD'].includes(req.method)) {
+      res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex'});
+      return res.end('<!doctype html><title>Page not found | Zustserve</title><h1>Page not found</h1><a href="/">Go to Zustserve</a>');
     }
     check(req.method === 'POST' && ['/api', '/stripe', '/inbound'].includes(path));
     let raw = '';
@@ -679,6 +707,7 @@ const server = http.createServer(async (req, res) => {
             run('DELETE FROM invites WHERE token=?', hash(b.invite));
           }
           run('INSERT INTO users VALUES(?,?,?,?)', e, credential, id, +!invite);
+          if (!invite && !demo) countEvent('workspace_created');
         };
         if (!demo && identity.flags.verification) identity.consume(e, 'signup', b.code, register);
         else {

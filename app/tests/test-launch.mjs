@@ -51,6 +51,39 @@ try{
     assert.match(html,/Zustserve/);
     if (page === 'support') assert.match(html,/mailto:help@example.org/);
   }
+  const get=path=>fetch(endpoint+path,{redirect:'manual'});
+  const xml=await (await get('/sitemap.xml')).text();
+  const urls=[...xml.matchAll(/<loc>https:\/\/zustserve\.com([^<]+)<\/loc>/g)].map(m=>m[1]);
+  assert.equal(new Set(urls).size,25);
+  const titles=new Set(), descriptions=new Set(), links=new Set();
+  for(const path of urls) {
+    const response=await get(path);
+    assert.equal(response.status,200,path);
+    const html=await response.text();
+    assert.ok(html.includes('rel="canonical" href="https://zustserve.com'+path+'"'),path);
+    assert.equal((html.match(/<h1[ >]/g)||[]).length,1,path);
+    const title=html.match(/<title>([^<]+)<\/title>/)[1];
+    const desc=html.match(/name="description" content="([^"]+)"/)[1];
+    assert.ok(!titles.has(title)&&!descriptions.has(desc),path);
+    titles.add(title); descriptions.add(desc);
+    const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(schema['@type']||schema['@graph']);
+    for(const m of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) links.add(m[1]);
+    if(path==='/pricing') assert.ok(html.includes('30 days free')&&html.includes('₹199')&&html.includes('₹499'));
+  }
+  for(const path of links) assert.equal((await get(path)).status,200,path);
+  assert.ok((await (await get('/robots.txt')).text()).includes('Sitemap: https://zustserve.com/sitemap.xml'));
+  for(const [path,target] of [['/login','/'],['/login/','/'],['/pricing/','/pricing']]){
+    const r=await get(path);
+    assert.equal(r.status,301);assert.equal(r.headers.get('location'),target);
+  }
+  assert.equal((await get('/missing-page')).status,404);
+  for(const kind of ['trial_click','demo_click']){
+    const url=endpoint+'/events/'+kind;
+    assert.equal((await fetch(url,{method:'POST',headers:{origin}})).status,204);
+    assert.equal((await fetch(url,{method:'POST',headers:{origin:'https://wrong.example'}})).status,403);
+  }
+  console.log('PASS 25 sitemap URLs, internal links, metadata, schema, redirects and click counters');
   const creds={email:'pilot@example.org',password:'launch-fixture-password'};
   const signup=await call('signup',creds);
   assert.equal(signup.res.headers.get('x-frame-options'),'DENY');
@@ -71,6 +104,8 @@ try{
   await call('waPermission',{id:state.people[0].id,confirm:'yes',source:'test'},403);
   assert.equal((await fetch(endpoint+'/whatsapp/12345678')).status,404);
   const db=new DatabaseSync(join(dir,'relay.db'));
+  for(const event of ['workspace_created','demo_click','trial_click'])
+    assert.equal(db.prepare('SELECT sum(total) n FROM conversion_counts WHERE event=?').get(event).n,1);
   // Force trial expiry; simulate a legacy workspace without currency metadata.
   db.prepare("UPDATE spaces SET data=json_remove(json_set(data,'$.trialEndsAt',1),'$.pipelineCurrency') WHERE id=?").run(id);
   db.close();

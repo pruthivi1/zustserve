@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api
+Disallow: /events/
 Disallow: /connector
 Disallow: /inbound
 Disallow: /enquiries
