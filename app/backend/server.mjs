@@ -50,6 +50,9 @@ const setup=deployment(E);
 const trialDays = Number(E.TRIAL_DAYS ?? (setup.pilot ? 30 : 0));
 if (!Number.isInteger(trialDays) || trialDays < 0 || trialDays > 90)
   throw Error('TRIAL_DAYS must be an integer from 0 to 90');
+import {trialPolicy,workspaceTrial,access,allowedAfterExpiry} from './access.mjs';
+const offerDays = trialPolicy(E.LAUNCH_DATE_IST,trialDays);
+function trial(at){return workspaceTrial(at,offerDays(at))}
 const whatsappEnabled = E.ENABLE_WHATSAPP === 'true';
 if((setup.pilot || setup.production) && setup.issues.length)throw Error(setup.issues.join('\n'));
 mkdirSync(E.DATA_DIR || 'data', { recursive: true });
@@ -58,6 +61,11 @@ db.exec(
   'PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS spaces(id TEXT PRIMARY KEY,data TEXT,customer TEXT UNIQUE,paid INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY,hash TEXT,space TEXT,owner INTEGER); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,email TEXT,expires INTEGER); CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY,space TEXT,expires INTEGER)',
 );
 configureInvites(db);
+import {initPayments,currentPayment,plans} from './upi.mjs';
+initPayments(db);
+const upi=E.UPI_ID?.trim() || '';
+if(upi && (!/^[a-zA-Z0-9._-]{2,128}@[a-zA-Z0-9]{2,64}$/.test(upi) || !E.SUPPORT_EMAIL?.trim() || E.STRIPE_SECRET))
+  throw Error('Manual UPI requires a valid UPI_ID, SUPPORT_EMAIL and disabled Stripe checkout');
 const run = (q, ...a) => db.prepare(q).run(...a),
   one = (q, ...a) => db.prepare(q).get(...a),
   hash = (s) => createHash('sha256').update(s).digest('hex'),
@@ -83,7 +91,7 @@ function space(name, demo = false) {
     name,
     demo,
     pipelineCurrency: 'INR',
-    ...(!demo && trialDays ? {trialEndsAt: now() + trialDays * day} : {}),
+    ...(!demo ? trial(now()) : {}),
     paused: false,
     cap: 40,
     people: [],
@@ -347,11 +355,29 @@ async function aiDraft(conn, instructions, data) {
   return JSON.parse((await response.json()).choices[0].message.content);
 }
 const identity = createIdentity({ db, env: E, check, limit });
-const reports = dailyReports(db, load, E, origin);
+function restricted(id) {
+  const row=one("SELECT paid,json_extract(data,'$.trialEndsAt') AS trialEndsAt FROM spaces WHERE id=?",id);
+  return !row || entitlement(id,row,row.paid).readOnly;
+}
+function entitlement(id,s,paid){
+  const at=now();
+  const payment=currentPayment(db,id,at);
+  const prior=!payment && !s.trialEndsAt && one('SELECT 1 FROM manual_payments WHERE space=?',id);
+  const status=access(prior ? {...s,trialEndsAt:0} : s,paid || payment,at);
+  return {...status,payment,seatLimit:payment ? plans[payment.plan].seats : status.trialActive ? 5 : null};
+}
+function checkSeat(id){
+  const row=one('SELECT data,paid FROM spaces WHERE id=?',id);
+  check(row,'Workspace not found');
+  const status=entitlement(id,JSON.parse(row.data),row.paid);
+  check(!status.readOnly,'Subscription required');
+  check(!status.seatLimit || one('SELECT count(*) AS n FROM users WHERE space=?',id).n < status.seatLimit,'Plan user limit reached');
+}
+const reports = dailyReports(db, load, E, origin, undefined, restricted);
 const clientAddress=clientAddressResolver(E.TRUSTED_PROXIES||'');
 const bridgeTools=connector({db,one,run,hash,token,load,save,limit,check,log,clientAddress});
 const mailbox = createMailbox({ db, env: E, origin, check, load, save, reply, log });
-const bookings = createBookings({ db, check, origin, load, save });
+const bookings = createBookings({ db, check, origin, load, save, restricted });
 const sessionKey = (req) => hash(req.headers.cookie?.match(/(?:^|; )relay=([a-f0-9]+)/)?.[1] || '');
 const finder = createFinder({env:E, check, limit, aiDraft, person, str, email});
 const emailFinder = createEmailFinder({env:E,check,limit,person,str,save,canResearch});
@@ -374,7 +400,7 @@ async function background(task) {
     activeJobs--;
   }
 }
-const runAutomation = id => background(() => automation.run(id));
+const runAutomation = id => background(() => restricted(id) ? undefined : automation.run(id));
 function automationTick(){
   const local=new Date(Date.now()+19800000).toISOString();
   const list=db.prepare(`SELECT id FROM spaces WHERE json_extract(data,'$.automation.enabled')=1
@@ -408,7 +434,7 @@ const audit = {
   changePassword: 'Password changed',
 };
 const receiveWhatsApp=createWhatsApp(connections,load,save,check);
-const flags={...identity.flags,pilot:setup.pilot,trialDays};
+const flags={...identity.flags,pilot:setup.pilot,get trialDays(){return offerDays(now())}};
 const supportEmail = E.SUPPORT_EMAIL?.trim() || '';
 if (supportEmail && !/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(supportEmail))
   throw Error('Set SUPPORT_EMAIL to a public support mailbox');
@@ -461,7 +487,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
       const id=integration||one("SELECT id FROM spaces WHERE json_extract(data,'$.formCode')=?",form[1])?.id;
-      if(!id||!one('SELECT id FROM spaces WHERE id=?',id))return json({error:'Form unavailable'},404);
+      if(!id||restricted(id))return json({error:'Form unavailable'},404);
       const s=load(id);
       check(!s.demo);
       const page=(status,html)=>{
@@ -648,7 +674,10 @@ const server = http.createServer(async (req, res) => {
         const register = () => {
           const id = invite?.space || uid();
           if (!invite) create(id, demo ? sample() : space(str(b.name, 60) || 'My workspace'));
-          else run('DELETE FROM invites WHERE token=?', hash(b.invite));
+          else {
+            checkSeat(id);
+            run('DELETE FROM invites WHERE token=?', hash(b.invite));
+          }
           run('INSERT INTO users VALUES(?,?,?,?)', e, credential, id, +!invite);
         };
         if (!demo && identity.flags.verification) identity.consume(e, 'signup', b.code, register);
@@ -681,8 +710,9 @@ const server = http.createServer(async (req, res) => {
       conn = provider(id);
     let s = load(id);
     const info = one('SELECT customer,paid FROM spaces WHERE id=?', id),
-      trialActive = !info.paid && !s.demo && Number(s.trialEndsAt) > now(),
-      pro = !!info.paid || s.demo || trialActive;
+      {trialActive,pro,readOnly,payment,seatLimit} = entitlement(id,s,info.paid);
+    if (readOnly && !allowedAfterExpiry(a))
+      return json({error:'Read-only workspace. Renew in Settings to make changes. You can still export records.'},402);
     if (!whatsappEnabled && ['waPermission','waDraft'].includes(a))
       return json({error:'WhatsApp is disabled'},403);
     if (['mailboxStart', 'mailboxConfirm', 'mailboxRemove'].includes(a))
@@ -937,6 +967,7 @@ const server = http.createServer(async (req, res) => {
         }
         case 'invite': {
           check(user.owner && !s.demo);
+          checkSeat(id);
           const recipient=b.recipient ? email(b.recipient) : null;
           check(recipient||!setup.pilot,'A teammate email is required.');
           check(!recipient || !one('SELECT email FROM users WHERE space=? AND email=?',id,recipient),'Already a member');
@@ -1271,7 +1302,7 @@ const server = http.createServer(async (req, res) => {
           cancel(s, p);
           break;
         case 'billing': {
-          check(stripe && user.owner && !s.demo);
+          check(stripe && !payment && user.owner && !s.demo);
           const session = await billingPage(
             stripe,
             {
@@ -1326,8 +1357,10 @@ const server = http.createServer(async (req, res) => {
       enquiries:user.owner?s.enquiries:undefined,
       resolvedQueries:undefined,
       whatsappEnabled,
-      trialActive,
-      paid:!!info.paid,
+      trialActive,readOnly,seatLimit,
+      paid:!!info.paid || !!payment,
+      paidUntil:payment?.ends,planName:payment && plans[payment.plan].label,
+      manualPayment:upi && !s.demo && user.owner && !info.customer ? {upi,email:supportEmail} : null,
       pipelineCurrency:s.pipelineCurrency || 'USD',
       waConnected:whatsappEnabled && !!conn.waPhoneId && !s.demo,
       indiaReady:!!conn.indiaKey && !s.demo && !!user.owner,
@@ -1373,7 +1406,7 @@ const server = http.createServer(async (req, res) => {
           : null,
       email: user.email,
       pro,
-      billing: !!stripe && !s.demo,
+      billing: !!stripe && !s.demo && !payment,
       live: !!live(id) && !s.demo,
       hunter: !!conn.hunterKey && !s.demo,
       ai: !!conn.aiKey && !s.demo,
@@ -1402,6 +1435,7 @@ async function tick() {
   try {
     for (let { id } of dueSpaces(now())) {
       if (draining) break;
+      if (restricted(id)) continue;
       let s = load(id);
       if (
         s.paused ||
@@ -1458,7 +1492,7 @@ async function tick() {
         ({status,providerId}=await mailbox.send(id,{to:p.email,subject:m.subject,parent,
           text:m.body+'\n\n'+s.address+'\nReply unsubscribe to opt out.'},()=>{
           const current=load(id);
-          return current.rev===revision&&!current.paused&&nativeLive(id)&&approvedRecipient(current,current.people.find(x=>x.id===m.pid),m,deliveryMode(id),now());
+          return !restricted(id)&&current.rev===revision&&!current.paused&&nativeLive(id)&&approvedRecipient(current,current.people.find(x=>x.id===m.pid),m,deliveryMode(id),now());
         }));
       }else if (real)
         try {

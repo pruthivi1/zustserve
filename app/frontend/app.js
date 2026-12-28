@@ -264,7 +264,7 @@ function auth() {
   if (productHome && landingHashes.has(location.hash) && !signup) {
     const trialOffer = productHome.querySelector('#trial-offer');
     if (trialOffer) trialOffer.textContent = s.flags?.trialDays
-      ? 'New workspaces get a ' + s.flags.trialDays + '-day free trial with up to 5,000 contacts. Afterward the Free plan has a 100-contact limit. No automatic charge.'
+      ? 'New workspaces get a ' + s.flags.trialDays + '-day free trial with up to 5,000 contacts. Afterward a paid plan is required to make changes. You can still view and export records. No automatic charge.'
       : '';
     if (s.flags?.pilot) for (const link of productHome.querySelectorAll('a[href="#signup"]'))
       link.textContent = 'Register with approval';
@@ -397,7 +397,7 @@ function render() {
     '<div class="cut push">' +
     esc(s.demo ? 'Alex Morgan' : s.email) +
     '<br><small style="margin:0;letter-spacing:0">' +
-    (s.demo ? 'Sample workspace' : s.trialActive ? 'Trial · ' + Math.max(0, Math.ceil((s.trialEndsAt - Date.now()) / 86400000)) + ' days left' : s.pro ? 'Pro workspace' : 'Free workspace') +
+    (s.demo ? 'Sample workspace' : s.trialActive ? 'Trial · ' + Math.max(0, Math.ceil((s.trialEndsAt - Date.now()) / 86400000)) + ' days left' : s.readOnly ? 'Read-only · Settings to renew' : s.planName ? esc(s.planName) : s.pro ? 'Pro workspace' : 'Free workspace') +
     '</small></div>' +
     btn('', 'logout', 'ghost', 'logout') +
     '</div></aside><div class="menu-shade" hidden></div><main><header>' +
@@ -869,15 +869,14 @@ const views = {
       ? '<div class="bubble">Single use · expires in 24 hours<br>' + s.invite + '</div>'
       : '') +
     '</section><section><h2>' +
-    (s.demo ? 'Sample' : s.trialActive ? 'Trial' : s.pro ? 'Pro' : 'Free') +
+    (s.demo ? 'Sample' : s.trialActive ? 'Trial' : s.readOnly ? 'Read-only' : s.planName ? esc(s.planName) : s.pro ? 'Pro' : 'Free') +
     ' plan</h2>' +
     (s.trialActive ? '<p>Trial ends ' + esc(new Date(s.trialEndsAt).toLocaleString()) +
-      '. No automatic charge. Your contacts stay available. The Free plan allows up to 100 contacts for new additions.</p>' :
-      s.trialEndsAt && !s.paid ? '<p>Trial ended. Your saved contacts remain available.</p>' : '') +
+      '. No automatic charge. After expiry, subscribe to make changes. Viewing and export stay available.</p>' :
+      s.readOnly ? '<p>Access expired. Subscribe to resume changes. Your records remain available for viewing and export.</p>' : '') +
     '<p>' +
     people.length +
-    ' / ' +
-    (s.pro ? 5000 : 100) +
+    (s.readOnly ? '' : ' / ' + (s.pro ? 5000 : 100)) +
     ' contacts</p><p>AI drafting · ' +
     (s.ai ? 'Available' : 'Not configured') +
     '</p><p>Contact search · ' +
@@ -887,6 +886,12 @@ const views = {
     '</p>' +
     (s.demo
       ? btn('Create account', 'newAccount', 'link')
+      : s.manualPayment ? '<p>Starter &#8377;199 for 2 users &middot; Professional &#8377;499 for 5 users. Each payment covers 30 days, including the owner as a user.</p>' +
+        (s.paidUntil ? '<p>Paid through ' + esc(new Date(s.paidUntil).toLocaleString()) + '. Renew the same plan while active.</p>' : '') +
+        '<p>Current team: ' + s.members.length + ' users. Choose a plan that fits your team. If you have more than 5 users, contact support before paying.</p>' +
+        '<p>Pay via UPI to <strong>' + esc(s.manualPayment.upi) + '</strong>. Check the payee before sending.</p>' +
+        '<p>Email the plan, 12-digit transaction reference and workspace ID <strong>' + esc(s.id) +
+        '</strong> to ' + esc(s.manualPayment.email) + '. Access starts after manual verification. Unused trial or paid days carry forward. Never share your PIN or OTP.</p>'
       : s.billing && s.owner
         ? btn(s.paid ? 'Manage subscription' : 'Upgrade to Pro', 'billing', 'link')
         : '<p>Billing unavailable</p>') +

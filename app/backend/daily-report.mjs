@@ -36,7 +36,7 @@ export function reportText(state, now, origin) {
   ].join('\n');
 }
 
-export function dailyReports(db, load, env, origin, send = accountMailer(env)) {
+export function dailyReports(db, load, env, origin, send = accountMailer(env), restricted = () => false) {
   db.exec(`CREATE TABLE IF NOT EXISTS daily_reports(
     space TEXT PRIMARY KEY REFERENCES spaces(id) ON DELETE CASCADE,
     sent_day TEXT NOT NULL, status TEXT NOT NULL)`);
@@ -55,6 +55,7 @@ export function dailyReports(db, load, env, origin, send = accountMailer(env)) {
       const due = db.prepare(`SELECT id FROM spaces LEFT JOIN daily_reports ON space=id
         WHERE json_extract(data,'$.reportTime') <= ? AND coalesce(sent_day,'') < ?`).all(time,today);
       for (const {id} of due) {
+        if (restricted(id)) continue;
         const owner = db.prepare('SELECT email FROM users WHERE space=? AND owner=1').get(id);
         if (!owner) continue;
         const state = load(id);

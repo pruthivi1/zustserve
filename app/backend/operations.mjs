@@ -90,7 +90,7 @@ export function fit(s, p) {
   };
 }
 const hash = (str) => createHash('sha256').update(str).digest('hex');
-export function createBookings({ db, check, origin, load, save }) {
+export function createBookings({ db, check, origin, load, save, restricted = () => false }) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS booking_links(digest TEXT PRIMARY KEY,space TEXT,person TEXT,slots TEXT,expires INTEGER,UNIQUE(space,person))',
   );
@@ -129,7 +129,7 @@ export function createBookings({ db, check, origin, load, save }) {
     const row = db
       .prepare('SELECT * FROM booking_links WHERE digest=? AND expires>?')
       .get(hash(String(code)), Date.now());
-    check(row, 'This link has expired or has already been used.');
+    check(row && !restricted(row.space), 'This link has expired or has already been used.');
     const s = load(row.space),
       p = s.people.find((p) => p.id === row.person);
     check(

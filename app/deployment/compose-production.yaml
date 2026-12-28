@@ -15,7 +15,9 @@ services:
         max-file: "5"
     environment:
       NODE_ENV: production
+      UPI_ID: "${UPI_ID:-}"
       SUPPORT_EMAIL: "${SUPPORT_EMAIL:-}"
+      LAUNCH_DATE_IST: "${LAUNCH_DATE_IST:-}"
       TRIAL_DAYS: "${TRIAL_DAYS:-30}"
       ENABLE_WHATSAPP: "false"
       CLIENT_PILOT: "true"
